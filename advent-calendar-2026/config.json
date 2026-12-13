@@ -1,0 +1,367 @@
+{
+  "year": 2026,
+  "title": "Nörttikoalan joulukalenteri 2026",
+  "testDate": null,
+  "audio": {
+    "open": "assets/audio/sleigh-bells.mp3",
+    "christmas": "assets/audio/christmas-eve.mp3",
+    "bonus": "assets/audio/bonus.mp3"
+  },
+  "info": [
+    "Nörttikoalan Joulukalenteri tuo 24 kyberpunk-henkistä jouluyllätystä joulukuun jokaiselle päivälle.",
+    "Uusi luukku avautuu joka päivä 1.–24. joulukuuta. Jo avatut luukut jäävät talteen selaimeesi kultaisella numerolla merkittynä, ja voit selata niitä uudelleen Kalenteri-näkymässä.",
+    "Päivän luukun taustamaisema vaihtuu neljän adventtisunnuntain tahdissa, ja jo alkaneita adventtimaisemia pääsee katsomaan Maisemat-valikosta."
+  ],
+  "adventWeeks": [
+    {
+      "week": 1,
+      "desktopImage": "assets/scenery/advent-1-16x9.jpg",
+      "mobileImage": "assets/scenery/advent-1-9x16.jpg",
+      "snow": true,
+      "alt": "Jouluinen ensimmäisen adventin maisema.",
+      "altEn": "Christmas landscape for the first Advent Sunday."
+    },
+    {
+      "week": 2,
+      "desktopImage": "assets/scenery/advent-2-16x9.jpg",
+      "mobileImage": "assets/scenery/advent-2-9x16.jpg",
+      "snow": false,
+      "alt": "Futuristinen avaruusaluksen sisätila jouluna.",
+      "altEn": "Futuristic spaceship interior at Christmas."
+    },
+    {
+      "week": 3,
+      "desktopImage": "assets/scenery/advent-3-16x9.jpg",
+      "mobileImage": "assets/scenery/advent-3-9x16.jpg",
+      "snow": true,
+      "alt": "Jouluinen kolmannen adventin maisema.",
+      "altEn": "Christmas landscape for the third Advent Sunday."
+    },
+    {
+      "week": 4,
+      "desktopImage": "assets/scenery/advent-4-16x9.jpg",
+      "mobileImage": "assets/scenery/advent-4-9x16.jpg",
+      "snow": false,
+      "alt": "Jouluinen neljännen adventin sisämaisema.",
+      "altEn": "Christmas interior for the fourth Advent Sunday."
+    }
+  ],
+  "doors": [
+    {
+      "day": 1,
+      "title": "Koodarikoala ja ensimmäinen joulukoodi",
+      "text": "Joulukuu käynnistyy! Nörttikoala on avannut kannettavansa, keittänyt mukillisen höyryävää glögiä ja koodannut ensimmäisen vilkkuvan joulukuusen terminaaliin.",
+      "scene": "laptop",
+      "accent": "#2EE6FF",
+      "secondary": "#F046FF",
+      "src": "assets/doors/door-01.jpg",
+      "type": "image",
+      "titleEn": "Coder Koala and the first Christmas code",
+      "textEn": "December is here! Nerdy Koala has opened a laptop, brewed a steaming mug of mulled wine and coded the first blinking Christmas tree in the terminal."
+    },
+    {
+      "day": 2,
+      "title": "VR-lasikoala lumisateessa",
+      "text": "Ulkona tuiskuttaa, mutta virtuaalitodellisuudessa jokainen lumihiutale on puhdasta neonvaloa. Nörttikoala nappaa kiinni hohtavia pikselikiteitä.",
+      "scene": "vr",
+      "accent": "#F046FF",
+      "secondary": "#2EE6FF",
+      "src": "assets/doors/door-02.jpg",
+      "type": "image",
+      "titleEn": "VR Koala in the snowfall",
+      "textEn": "A snowstorm rages outside, but in virtual reality every snowflake is pure neon light. Nerdy Koala catches glowing pixel crystals."
+    },
+    {
+      "day": 3,
+      "title": "Glögimuki ja mekaaninen näppäimistö",
+      "text": "Klik-klak kuuluu näppäimistöltä, kun koala säätää RGB-valot joulunpunaisiksi ja syaaneiksi. Piparkakku ja lämmin glögi pitävät sormet vetreinä.",
+      "scene": "keyboard",
+      "accent": "#FFD166",
+      "secondary": "#F046FF",
+      "src": "assets/doors/door-03.jpg",
+      "type": "image",
+      "titleEn": "Mulled wine and a mechanical keyboard",
+      "textEn": "Click-clack goes the keyboard as Koala sets the RGB lights to Christmas red and cyan. Gingerbread and warm mulled wine keep those fingers nimble."
+    },
+    {
+      "day": 4,
+      "title": "Robottiporo ja juotoskolvi",
+      "text": "Pajan pöydällä valmistuu mini-robottiporo, jonka sarviin juotetaan kirkkaat LED-valot. Koalan suojalasit kiiltävät tinahöyryn keskellä.",
+      "scene": "reindeer",
+      "accent": "#2EE6FF",
+      "secondary": "#FFD166",
+      "src": "assets/doors/door-04.jpg",
+      "type": "image",
+      "titleEn": "Robot reindeer and a soldering iron",
+      "textEn": "A mini robot reindeer is taking shape on the workbench, with bright LEDs soldered onto its antlers. Koala’s safety goggles gleam amid the solder fumes."
+    },
+    {
+      "day": 5,
+      "title": "Kyberpiparkakkutalo",
+      "text": "Tavallinen piparkakkutalo sai tänä vuonna kuituoptiikkavalot ja sokerikuorrutetun palvelintelineen. Tuoksu on yhtä aikaa kanelinen ja futuristinen!",
+      "scene": "gingerbread",
+      "accent": "#F046FF",
+      "secondary": "#FFD166",
+      "src": "assets/doors/door-05.jpg",
+      "type": "image",
+      "titleEn": "Cyber gingerbread house",
+      "textEn": "This year, an ordinary gingerbread house gets fibre-optic lights and a sugar-coated server rack. It smells of cinnamon and the future!"
+    },
+    {
+      "day": 6,
+      "title": "Itsenäisyyspäivän tähtitaivas",
+      "text": "Sinivalkoinen valo loistaa kaukoputken linssissä, kun nörttikoala tähyää talvitaivaan revontulia ja sytyttää kaksi kyberkynttilää ikkunalle.",
+      "scene": "telescope",
+      "accent": "#2EE6FF",
+      "secondary": "#FFFFFF",
+      "src": "assets/doors/door-06.jpg",
+      "type": "image",
+      "titleEn": "Independence Day under the stars",
+      "textEn": "Blue and white light shines in the telescope lens as Nerdy Koala watches the northern lights and lights two cyber candles by the window."
+    },
+    {
+      "day": 7,
+      "title": "Retropelikonsoli ja joulupusero",
+      "text": "Pikselikuvioinen villapaita päälle ja ohjain käteen! Tänään pelataan klassisia talvitasohyppelyitä ja jahdataan piilotettuja kultatähtiä.",
+      "scene": "gaming",
+      "accent": "#FFD166",
+      "secondary": "#2EE6FF",
+      "src": "assets/doors/door-07.jpg",
+      "type": "image",
+      "titleEn": "Retro gaming and a Christmas jumper",
+      "textEn": "On goes the pixel-patterned jumper, controller in hand! Today is all about classic winter platform games and hunting for hidden golden stars."
+    },
+    {
+      "day": 8,
+      "title": "3D-tulostetut joulukoristeet",
+      "text": "3D-tulostin surisee tasaisesti ja rakentaa kerros kerrokselta hohtavaa kyber-joulupalloa. Nörttikoala tarkkailee suuttimen liikettä silmä kovana.",
+      "scene": "printer3d",
+      "accent": "#2EE6FF",
+      "secondary": "#F046FF",
+      "src": "assets/doors/door-08.jpg",
+      "type": "image",
+      "titleEn": "3D-printed Christmas decorations",
+      "textEn": "The 3D printer hums steadily, building a glowing cyber Christmas bauble layer by layer. Nerdy Koala keeps a close eye on the nozzle."
+    },
+    {
+      "day": 9,
+      "title": "Syntikkapop-joululaulut",
+      "text": "Isot neonkuulokkeet korville ja mikseripöytä hehkumaan! Nörttikoala miksaa kulkusten kilinään muhkean 80-luvun syntetisaattoribasson.",
+      "scene": "dj",
+      "accent": "#F046FF",
+      "secondary": "#2EE6FF",
+      "src": "assets/doors/door-09.jpg",
+      "type": "image",
+      "titleEn": "Synth-pop Christmas songs",
+      "textEn": "Big neon headphones on, mixing desk glowing! Nerdy Koala mixes a rich 1980s synth bass with the jingling of sleigh bells."
+    },
+    {
+      "day": 10,
+      "title": "Lennokki ja lahjapakettien toimitus",
+      "text": "Neliroottorinen tonttudrone nousee ilmaan lahjapaketti kyydissään. Koala ohjaa koelentoa tarkasti ilman yhtäkään törmäystä kuusenlatvaan.",
+      "scene": "drone",
+      "accent": "#FFD166",
+      "secondary": "#2EE6FF",
+      "src": "assets/doors/door-10.jpg",
+      "type": "image",
+      "titleEn": "Drone-powered gift delivery",
+      "textEn": "A four-rotor elf drone takes off carrying a Christmas present. Koala carefully pilots the test flight without a single collision with a treetop."
+    },
+    {
+      "day": 11,
+      "title": "Kvanttitietokone ja joulutähti",
+      "text": "Kultainen jäähdytysputkisto kimaltaa kuin joulukuusi, kun nörttikoala laskee todennäköisyyksiä valkealle joululle.",
+      "scene": "quantum",
+      "accent": "#2EE6FF",
+      "secondary": "#FFD166",
+      "src": "assets/doors/door-11.jpg",
+      "type": "image",
+      "titleEn": "Quantum computer and a Christmas star",
+      "textEn": "Golden cooling pipes sparkle like a Christmas tree as Nerdy Koala calculates the odds of a white Christmas."
+    },
+    {
+      "day": 12,
+      "title": "Eukalyptus-energiajuoma ja yövuoro",
+      "text": "Puoliväli häämöttää! Sinivalolasit nenällä koala siemailee hohtavaa eukalyptus-glögiä ja viimeistelee seuraavan viikon salaisia yllätyksiä.",
+      "scene": "drink",
+      "accent": "#2EE6FF",
+      "secondary": "#F046FF",
+      "src": "assets/doors/door-12.jpg",
+      "type": "image",
+      "titleEn": "Eucalyptus energy drink and the night shift",
+      "textEn": "The halfway point is near! Wearing blue-light glasses, Koala sips glowing eucalyptus mulled wine and puts the finishing touches on next week’s secret surprises."
+    },
+    {
+      "day": 13,
+      "title": "Lucian päivän valokuitukruunu",
+      "text": "Pimeyden keskelle syttyy valo: nörttikoalan päässä loistaa kuituoptiikasta punottu valokruunu, joka heijastaa tähtiä ympäri huonetta.",
+      "scene": "lucia",
+      "accent": "#FFD166",
+      "secondary": "#2EE6FF",
+      "src": "assets/doors/door-13.jpg",
+      "type": "image",
+      "titleEn": "Lucia Day’s fibre-optic crown",
+      "textEn": "A light shines in the darkness: Nerdy Koala wears a crown woven from fibre optics, casting stars around the room."
+    },
+    {
+      "day": 14,
+      "title": "Salattu lahjalista",
+      "text": "Lahjatoiveet on suojattu vahvalla salauksella, mutta nörttikoala purkaa koodia hymyssä suin – yhtäkään pakettia ei paljasteta etukäteen!",
+      "scene": "cipher",
+      "accent": "#F046FF",
+      "secondary": "#2EE6FF",
+      "src": "assets/doors/door-14.jpg",
+      "type": "image",
+      "titleEn": "The encrypted gift list",
+      "textEn": "Christmas wishes are protected by strong encryption, but Nerdy Koala happily deciphers the code. Not a single present will be revealed early!"
+    },
+    {
+      "day": 15,
+      "title": "Lumilinko-botti pihamaalla",
+      "text": "Pieni telaketjurobotti auraa polkua puhtaaksi lumesta samalla, kun koala ohjaa sitä kauko-ohjaimella lämpimän kaakaomukin ääreltä.",
+      "scene": "snowbot",
+      "accent": "#2EE6FF",
+      "secondary": "#FFD166",
+      "src": "assets/doors/door-15.jpg",
+      "type": "image",
+      "titleEn": "Snow-clearing robot in the garden",
+      "textEn": "A little tracked robot clears snow from the path while Koala controls it remotely from the warmth of a mug of hot chocolate."
+    },
+    {
+      "day": 16,
+      "title": "Kotiservu ja jouluelokuvamaraton",
+      "text": "Hologrammivalkokangas on viritetty ja kulho täynnä popcornia. Nörttikoala käynnistää perheen yhteisen jouluelokuvaillan.",
+      "scene": "cinema",
+      "accent": "#F046FF",
+      "secondary": "#FFD166",
+      "src": "assets/doors/door-16.jpg",
+      "type": "image",
+      "titleEn": "Home server and Christmas movie marathon",
+      "textEn": "The holographic screen is ready and the bowl is full of popcorn. Nerdy Koala starts the family Christmas movie night."
+    },
+    {
+      "day": 17,
+      "title": "Älyvalot ja kuusen koodaus",
+      "text": "Jokainen joulukuusen lamppu on nyt erikseen ohjelmoitavissa. Koala testaa tabletilla revontuli- ja tähtisade-efektejä.",
+      "scene": "smarttree",
+      "accent": "#2EE6FF",
+      "secondary": "#F046FF",
+      "src": "assets/doors/door-17.jpg",
+      "type": "image",
+      "titleEn": "Smart lights and coding the Christmas tree",
+      "textEn": "Every light on the Christmas tree is now individually programmable. Koala tests northern-light and falling-star effects on a tablet."
+    },
+    {
+      "day": 18,
+      "title": "Kyberreki ja rakettiboosterit",
+      "text": "Korvatunturin reki sai pienen aerodynamiikkapäivityksen! Nörttikoala tarkistaa syaanina hohtavat suihkumoottorit koelentoa varten.",
+      "scene": "sleigh",
+      "accent": "#FFD166",
+      "secondary": "#F046FF",
+      "src": "assets/doors/door-18.jpg",
+      "type": "image",
+      "titleEn": "Cyber sleigh and rocket boosters",
+      "textEn": "Santa’s sleigh from Korvatunturi has had a little aerodynamic upgrade! Nerdy Koala checks the cyan-glowing jet engines before the test flight."
+    },
+    {
+      "day": 19,
+      "title": "Kaakaobaari ja lämpökamera",
+      "text": "Vaahtokarkit kelluvat pinnalla ja lämpökamera näyttää täydellisen juomalämpötilan. Nörttikoala jakaa kaakaoreseptin kaikille.",
+      "scene": "cocoa",
+      "accent": "#F046FF",
+      "secondary": "#FFD166",
+      "src": "assets/doors/door-19.jpg",
+      "type": "image",
+      "titleEn": "Hot chocolate bar and thermal camera",
+      "textEn": "Marshmallows float on top and the thermal camera shows the perfect drinking temperature. Nerdy Koala shares the hot chocolate recipe with everyone."
+    },
+    {
+      "day": 20,
+      "title": "Joulusiivous robotti-imurilla",
+      "text": "Tonttulakkinen robotti-imuri suhahtaa olohuoneen poikki ja kerää havunneulaset talteen, kun koala valvoo reittiä tutkanäytöltä.",
+      "scene": "roomba",
+      "accent": "#2EE6FF",
+      "secondary": "#F046FF",
+      "src": "assets/doors/door-20.jpg",
+      "type": "image",
+      "titleEn": "Christmas cleaning with a robot vacuum",
+      "textEn": "A robot vacuum in a Santa hat whizzes across the living room, collecting pine needles while Koala monitors its route on a radar display."
+    },
+    {
+      "day": 21,
+      "title": "Talvipäivänseisaus ja aurinkokennot",
+      "text": "Vuoden lyhin päivä taittuu kohti valoa! Nörttikoala lataa kristalliset valokennot täyteen energiaa tulevia kevätpäiviä varten.",
+      "scene": "solstice",
+      "accent": "#FFD166",
+      "secondary": "#2EE6FF",
+      "src": "assets/doors/door-21.jpg",
+      "type": "image",
+      "titleEn": "Winter solstice and solar cells",
+      "textEn": "The shortest day of the year marks the return of the light! Nerdy Koala charges the crystalline solar cells for the spring days ahead."
+    },
+    {
+      "day": 22,
+      "title": "Viime hetken pakettien seuranta",
+      "text": "Kiertoratatutka piippaa iloisesti: kaikki lahjalähetykset ovat aikataulussa ja matkalla kohti oikeita osoitteita.",
+      "scene": "radar",
+      "accent": "#2EE6FF",
+      "secondary": "#F046FF",
+      "src": "assets/doors/door-22.jpg",
+      "type": "image",
+      "titleEn": "Last-minute parcel tracking",
+      "textEn": "The orbital radar beeps cheerfully: all the gift deliveries are on schedule and heading to the right addresses."
+    },
+    {
+      "day": 23,
+      "title": "Aatonaaton lepohetki",
+      "text": "Kaikki skriptit on ajettu ja lahjat paketoitu. Nörttikoala nojaa taaksepäin mukavassa nojatuolissa ja nauttii aatonaaton rauhasta.",
+      "scene": "relax",
+      "accent": "#FFD166",
+      "secondary": "#2EE6FF",
+      "src": "assets/doors/door-23.jpg",
+      "type": "image",
+      "titleEn": "A quiet moment before Christmas Eve",
+      "textEn": "All the scripts have run and the presents are wrapped. Nerdy Koala settles into a comfy armchair and enjoys the calm before Christmas Eve."
+    },
+    {
+      "day": 24,
+      "title": "Hyvää Joulua!",
+      "text": "Jouluaatto on täällä! Nörttikoala toivottaa koko perheelle lämmintä, iloista ja säihkyvää joulua lahjojen ja joulukuusen loisteessa!",
+      "scene": "christmas",
+      "accent": "#FFD166",
+      "secondary": "#F046FF",
+      "src": "assets/doors/door-24.jpg",
+      "type": "image",
+      "titleEn": "Merry Christmas!",
+      "textEn": "Christmas Eve is here! Surrounded by presents and the glow of the Christmas tree, Nerdy Koala wishes the whole family a warm, joyful and sparkling Christmas!"
+    }
+  ],
+  "bonus": {
+    "title": "Nörttikoalan joulu",
+    "text": "Nörttikoalan on aika vaihtaa lumihiutaleet Gran Canarian aurinkoon, neonvalaistuille rantakaduille ja sähköisille skeittilaudoille. Hyvää joulua!",
+    "src": "assets/bonus/bonus.jpg",
+    "type": "image",
+    "scenery": {
+      "desktopImage": "assets/scenery/bonus-16x9.jpg",
+      "mobileImage": "assets/scenery/bonus-9x16.jpg",
+      "snow": false,
+      "alt": "Jouluinen neonvalaistu rantamaisema Gran Canarialla.",
+      "altEn": "Christmas lights and neon on the Gran Canaria coast."
+    },
+    "titleEn": "Nerdy Koala’s Christmas",
+    "textEn": "It is time for Nerdy Koala to swap snowflakes for the sunshine of Gran Canaria, neon-lit beach promenades and electric skateboards. Merry Christmas!",
+    "extraScene": {
+      "desktopImage": "assets/scenery/bonus-extra-16x9.jpg",
+      "mobileImage": "assets/scenery/bonus-extra-9x16.jpg",
+      "snow": false,
+      "alt": "Koalaperhe skeittaa jouluisella, neonvalaistulla rantabulevardilla auringonlaskussa.",
+      "altEn": "A koala family skateboards along a neon-lit Christmas promenade at sunset."
+    }
+  },
+  "titleEn": "Nerdy Koala’s Advent Calendar 2026",
+  "infoEn": [
+    "Nerdy Koala’s Advent Calendar brings 24 cyberpunk-inspired Christmas surprises for the days leading up to Christmas.",
+    "A new door opens each day from 1 to 24 December. Opened doors are saved in your browser and marked with golden numbers. You can revisit them in the Calendar view.",
+    "The daily background changes with the four Advent Sundays. You can revisit the unlocked Advent landscapes in the Landscapes menu."
+  ]
+}

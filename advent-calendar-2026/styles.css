@@ -1,0 +1,1306 @@
+:root {
+  --bg-deep: #0b1020;
+  --surface-glass: rgba(9, 14, 28, 0.82);
+  --surface-card: rgba(20, 27, 45, 0.94);
+  --cyan: #82e1ed;
+  --cyan-rgb: 130, 225, 237;
+  --magenta-rgb: 220, 140, 229;
+  --gold-rgb: 255, 218, 145;
+  --warm-accent: #e9aa81;
+  --magenta: #dc8ce5;
+  --gold: #ffda91;
+  --text-main: #F3F7FF;
+  --text-muted: #93A4C3;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+  --header-h: 68px;
+  --door-content-width: 330px;
+  --available-cyan: #82e1ed;
+  --available-cyan-rgb: 130, 225, 237;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100dvh;
+  background-color: var(--bg-deep);
+  color: var(--text-main);
+  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   KOKO RUUDUN ADVENTTITAUSTA
+   ========================================================================== */
+
+#advent-bg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: var(--bg-deep);
+}
+
+body.modal-open #advent-bg {
+  z-index: 50;
+}
+
+#advent-bg svg,
+#advent-bg img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ==========================================================================
+   YLÄPALKKI (LOGO + JOULUKALENTERI-OTSIKKO + HAMPURILAISVALIKKO)
+   ========================================================================== */
+
+.top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--header-h);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 clamp(14px, 3vw, 32px);
+  background: linear-gradient(180deg, rgba(6, 9, 19, 0.86) 0%, rgba(6, 9, 19, 0.52) 72%, rgba(6, 9, 19, 0) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.brand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 6px 14px 6px 8px;
+  border-radius: 14px;
+  border: 1px solid rgba(var(--cyan-rgb), 0.28);
+  background: rgba(10, 15, 29, 0.78);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.brand-btn:hover,
+.brand-btn:focus-visible {
+  border-color: var(--cyan);
+  box-shadow: 0 0 18px rgba(var(--cyan-rgb), 0.3);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+#brand-logo {
+  width: 42px;
+  height: 34px;
+  flex-shrink: 0;
+  display: block;
+  object-fit: contain;
+}
+
+.brand-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(1rem, 2.6vw, 1.35rem);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--text-main);
+  text-shadow: 0 0 14px rgba(var(--cyan-rgb), 0.45);
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  border: 1px solid rgba(var(--cyan-rgb), 0.28);
+  background: rgba(10, 15, 29, 0.78);
+  color: var(--cyan);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.menu-toggle:hover,
+.menu-toggle:focus-visible {
+  border-color: var(--cyan);
+  background: rgba(16, 24, 46, 0.92);
+  box-shadow: 0 0 18px rgba(var(--cyan-rgb), 0.3);
+  outline: none;
+}
+
+.nav-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 38;
+  background: rgba(3, 6, 14, 0.48);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.nav-drawer {
+  position: fixed;
+  top: calc(var(--header-h) + 6px);
+  right: clamp(14px, 3vw, 32px);
+  z-index: 45;
+  width: min(230px, calc(100vw - 28px));
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: rgba(9, 14, 28, 0.96);
+  border: 1px solid rgba(var(--cyan-rgb), 0.36);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72), 0 0 24px rgba(var(--cyan-rgb), 0.16);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nav-btn {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-main);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.nav-btn:hover,
+.nav-btn:focus-visible {
+  background: rgba(var(--cyan-rgb), 0.12);
+  border-color: rgba(var(--cyan-rgb), 0.35);
+  color: var(--cyan);
+  outline: none;
+}
+
+.nav-btn.is-active {
+  background: rgba(var(--cyan-rgb), 0.18);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+/* ==========================================================================
+   PÄÄNÄKYMÄT
+   ========================================================================== */
+
+.app-main {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  min-height: 100dvh;
+}
+
+/* 1. PÄIVÄN LUUKKU */
+
+.view-stage {
+  width: 100%;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--header-h) 20px var(--header-h);
+}
+
+/* 2. KALENTERI-, MAISEMAT- JA TIETOA-NÄKYMÄT */
+
+.view-container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: calc(var(--header-h) + 18px) clamp(16px, 3vw, 32px) 48px;
+}
+
+.section-heading {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(1.3rem, 3vw, 1.85rem);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--text-main);
+  margin-bottom: 22px;
+  text-align: center;
+}
+
+/* 24 LUUKUN RUUDUKKO */
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 2vw, 18px);
+}
+
+@media (min-width: 640px) {
+  .calendar-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .calendar-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* TIETOA-OSIO */
+
+.info-card {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 28px clamp(20px, 4vw, 34px);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  border: 1px solid rgba(var(--cyan-rgb), 0.28);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+  line-height: 1.68;
+  font-size: 1.02rem;
+  color: var(--text-main);
+}
+
+.info-card p + p {
+  margin-top: 14px;
+}
+
+.info-card strong {
+  color: var(--cyan);
+}
+
+.audio-credits {
+  margin-top: 24px;
+  font-size: .88rem;
+  color: var(--text-main);
+}
+
+.audio-credits h2 {
+  margin-bottom: 8px;
+  font-size: 1rem;
+  color: var(--cyan);
+}
+
+.audio-credits a {
+  color: var(--cyan);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ==========================================================================
+   MODAALIT (LUUKKUMODAALI TEKSTEINEEN & PUHDAS MAISEMAMODAALI)
+   ========================================================================== */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(4, 7, 15, 0.25);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.modal-box {
+  position: relative;
+  width: min(460px, 94vw);
+  max-height: calc(100dvh - 32px);
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  background: #0b1122;
+  border: 1px solid rgba(var(--cyan-rgb), 0.24);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.60);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.modal-header {
+  width: min(100%, var(--door-content-width));
+  display: block;
+}
+
+.modal-heading-group {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.modal-day-badge {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.modal-day-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--gold);
+}
+
+.modal-close-btn {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-main);
+  font-size: 1.35rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.modal-close-btn:hover,
+.modal-close-btn:focus-visible {
+  border-color: var(--cyan);
+  background: rgba(var(--cyan-rgb), 0.14);
+  color: var(--cyan);
+  outline: none;
+}
+
+.scene-modal-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border-radius: calc(var(--radius-sm) - 8px);
+  z-index: 5;
+  background: rgba(8, 12, 24, 0.84);
+  border-color: rgba(var(--cyan-rgb), 0.4);
+}
+
+.modal-media-frame svg,
+.modal-media-frame img,
+.modal-media-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.scene-modal-frame svg,
+.scene-modal-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Yhteiset selausnuolet luukku- ja maisemakuvien päällä. */
+.modal-nav-btn {
+  position: absolute;
+  top: 50%;
+  z-index: 5;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: #f3f8ff;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 1px 5px #000, 0 0 8px #000;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.modal-nav-prev {
+  left: 8px;
+}
+
+.modal-nav-next {
+  right: 8px;
+}
+
+.modal-nav-btn:hover:not(:disabled),
+.modal-nav-btn:focus-visible:not(:disabled) {
+  background: rgba(8, 12, 24, .72);
+  border-color: rgba(255, 255, 255, .25);
+}
+
+.modal-nav-btn:disabled {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Yhteinen luukku- ja adventtikortti */
+
+.select-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  min-width: 0;
+  border: 1px solid rgba(var(--cyan-rgb), .43);
+  border-radius: var(--radius-md);
+  color: var(--cyan);
+  background: radial-gradient(ellipse at center, rgba(var(--cyan-rgb), .065), transparent 70%), var(--surface-card);
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 7px 20px #0005;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  --pattern-accent: var(--magenta);
+}
+
+.select-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: currentColor;
+  box-shadow: 0 8px 22px #0006;
+}
+
+.select-card.is-today {
+  border: 2px solid currentColor;
+}
+
+/* Avattavissa, mutta ei vielä katsottu: selkeä syaani tila. */
+.select-card.is-available {
+  color: var(--available-cyan);
+  border-color: rgba(var(--available-cyan-rgb), .85);
+  background: radial-gradient(ellipse at center, rgba(var(--available-cyan-rgb), .18), transparent 82%), var(--surface-card);
+}
+
+.select-card.is-opened {
+  color: var(--gold);
+  border-color: rgba(var(--gold-rgb), .75);
+  --pattern-accent: var(--warm-accent);
+  background: radial-gradient(ellipse at center, rgba(var(--gold-rgb), .12), transparent 82%), var(--surface-card);
+}
+
+.select-card.is-locked {
+  color: var(--text-muted);
+  border-color: #93a4c338;
+  opacity: .7;
+  cursor: not-allowed;
+}
+
+.door-pattern-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.card-number {
+  position: relative;
+  z-index: 1;
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(1.35rem, 3.2vw, 1.95rem);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.advent-number::after {
+  content: '.';
+  position: absolute;
+  left: 100%;
+  bottom: 0;
+}
+
+.card-label {
+  position: absolute;
+  top: 65%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: clamp(.65rem, 1.55vw, .8rem);
+  font-weight: 700;
+  letter-spacing: .06em;
+  z-index: 1;
+}
+
+.card-lock {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 18px;
+  height: 18px;
+}
+
+.card-lock svg {
+  width: 100%;
+  height: 100%;
+}
+
+.daily-door-card {
+  width: clamp(195px, 36vw, 245px);
+  border-radius: var(--radius-lg);
+  border-width: 2px;
+  background: rgba(18,25,43,.88);
+  box-shadow: 0 18px 42px #0008, 0 0 22px rgba(var(--cyan-rgb),.19);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+.daily-door-card .card-number {
+  font-size: clamp(3.2rem, 8vw, 4.5rem);
+}
+
+.daily-door-card .card-label {
+  top: 72%;
+  font-size: .75rem;
+}
+
+.stage-status {
+  position: absolute;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  text-align: center;
+  padding: 8px 16px;
+  background: #101729e8;
+  border-radius: 12px;
+  color: var(--text-main);
+}
+
+/* Vähemmän kehyksiä: kuva, teksti ja navigaatio samalla pinnalla. */
+
+.modal-media-frame {
+  position: relative;
+  width: min(100%, var(--door-content-width));
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.modal-story-text {
+  width: min(100%, var(--door-content-width));
+  color: var(--text-main);
+  line-height: 1.55;
+  font-size: .98rem;
+}
+
+.scene-modal-box {
+  --scene-ratio: 1.777778;
+  width: min(1200px, 94vw, calc((100dvh - 32px) * var(--scene-ratio)));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  box-shadow: none;
+  gap: 8px;
+  overflow: visible;
+}
+
+.scene-modal-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--bg-deep);
+}
+
+.scene-modal-frame img, .scene-modal-frame svg {
+  object-fit: contain;
+}
+
+@media (orientation: portrait) {
+  .scene-modal-box {
+    --scene-ratio: .5625;
+    width: min(640px, 94vw, calc((100dvh - 32px) * var(--scene-ratio)));
+  }
+
+  .scene-modal-frame {
+    aspect-ratio: 9 / 16;
+  }
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--gold) !important;
+  outline-offset: 3px;
+}
+
+.app-error {
+  margin: 100px 20px 20px;
+  padding: 18px;
+  color: var(--gold);
+  text-align: center;
+}
+
+.media-missing {
+  padding: 12px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   V4: ÄÄNIASETUS, ANIMAATIOT JA JOULUAATON YLLÄTYS
+   ========================================================================== */
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.sound-toggle svg {
+  width: 23px;
+  height: 23px;
+}
+
+.sound-toggle[aria-pressed="false"] .sound-on-icon,
+.sound-toggle[aria-pressed="true"] .sound-off-icon {
+  display: none;
+}
+
+
+/* Lumisade näkymien taustalla ja valituissa ulkomaisemissa. */
+
+#snowLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+body.modal-open #snowLayer {
+  z-index: 51;
+}
+
+.scene-modal-frame {
+  position: relative;
+  container-type: size;
+}
+
+.scene-media-content {
+  position: absolute;
+  inset: 0;
+}
+
+.scene-snow-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  --snow-fall-distance: 100cqh;
+}
+
+.snowflake {
+  position: absolute;
+  top: -12px;
+  left: var(--snow-x);
+  width: var(--snow-size);
+  height: var(--snow-size);
+  border-radius: 50%;
+  background: var(--snow-color, #f3f8ff);
+  box-shadow: 0 0 5px rgba(235, 248, 255, .48);
+  opacity: var(--snow-opacity);
+  animation: snowfall var(--snow-duration) linear var(--snow-delay) infinite;
+}
+
+@keyframes snowfall {
+  from {
+    transform: translate3d(0, -12px, 0);
+  }
+
+  to {
+    transform: translate3d(var(--snow-drift), calc(var(--snow-fall-distance, 100dvh) + 24px), 0);
+  }
+}
+
+/* Päivän luukun pulssi lakkaa ensimmäiseen avaukseen. */
+
+.select-card.is-today:not(.is-opened):not(:disabled) {
+  animation: door-pulse 2.8s ease-in-out infinite;
+}
+
+@keyframes door-pulse {
+  0%, 100% {
+    box-shadow: 0 7px 20px #0005, 0 0 8px rgba(var(--available-cyan-rgb), .38), inset 0 0 8px rgba(var(--available-cyan-rgb), .15);
+    border-color: rgba(var(--available-cyan-rgb), .75);
+  }
+
+  50% {
+    box-shadow: 0 7px 20px #0005, 0 0 32px 6px rgba(var(--available-cyan-rgb), .85), inset 0 0 26px rgba(var(--available-cyan-rgb), .38);
+    border-color: #e6fcff;
+  }
+}
+
+/* Ristihäivytys: edellinen maisema näkyy uuden latautumiseen asti. */
+
+.advent-bg-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.advent-bg-layer.is-visible {
+  opacity: 1;
+  transition: opacity 1.4s ease-in-out;
+}
+
+.modal-overlay:not([hidden]) > .modal-box {
+  animation: modal-fade .25s ease-out both;
+}
+
+@keyframes modal-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.door-media-content {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* V4.6.3: luukun kansi aukeaa, paljastuva media suurenee oikeaan modaaliin. */
+.reveal-layer {
+  position: fixed;
+  z-index: 80;
+  pointer-events: none;
+  isolation: isolate;
+}
+.reveal-media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  border: 1px solid var(--gold);
+  box-shadow: 0 0 14px rgba(var(--gold-rgb), 0.3);
+}
+.reveal-media > :is(img, svg, canvas) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.reveal-face.select-card {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  backface-visibility: hidden;
+  pointer-events: none;
+  transition: none;
+}
+.modal-overlay.has-morphed > .modal-box {
+  animation: none;
+}
+.modal-overlay.is-morphing > .modal-box,
+.modal-overlay.is-morph-closing > .modal-box {
+  animation: none;
+  opacity: 0;
+  pointer-events: none;
+}
+.modal-overlay.is-morph-closing {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Golden Cyberpunk: vain jouluaattona; ruudukon tilavärit säilyvät. */
+
+body.christmas-theme {
+  --bg-deep: #18130f;
+  --surface-card: rgba(36, 28, 22, .94);
+  --cyan: #ffd18a;
+  --cyan-rgb: 255, 209, 138;
+  --magenta: #e9aa81;
+  --snow-color: #ffe0a2;
+  --surface-glass: rgba(36, 25, 15, .9);
+}
+
+.christmas-theme #calendarGrid,
+.christmas-theme #scenesGrid {
+  --cyan: #82e1ed;
+  --cyan-rgb: 130, 225, 237;
+  --magenta: #dc8ce5;
+}
+
+.christmas-theme .top-bar {
+  background: linear-gradient(180deg, #332315e8, #22180b88 72%, transparent);
+}
+
+.christmas-theme .section-heading {
+  color: #ffe0a2;
+}
+
+.christmas-theme .daily-door-card.is-available {
+  border-color: var(--available-cyan);
+}
+
+.christmas-theme .daily-door-card.is-opened {
+  border-color: rgba(var(--gold-rgb), .75);
+}
+
+.christmas-theme .daily-door-card {
+  background: rgba(45, 32, 22, .9);
+}
+
+.christmas-theme .modal-box:not(.scene-modal-box) {
+  background: #201912;
+}
+
+.bonus-area {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin-top: 32px;
+  color: var(--gold);
+  text-align: center;
+}
+
+.bonus-card {
+  width: clamp(135px, 25vw, 175px);
+  gap: 10px;
+  color: var(--gold);
+  border: 2px solid var(--gold);
+  background: radial-gradient(ellipse at center, #5a3f24, #191622 75%);
+  box-shadow: 0 0 20px rgba(var(--gold-rgb), .23);
+}
+
+.bonus-gift {
+  width: 45px;
+  height: 45px;
+}
+
+.bonus-label {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+.bonus-invitation {
+  width: min(100%, var(--door-content-width));
+  flex-shrink: 0;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  background: rgba(var(--gold-rgb), .1);
+  color: var(--gold);
+  font: inherit;
+  cursor: pointer;
+}
+
+.bonus-modal-box {
+  border-color: rgba(var(--gold-rgb), .65);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #snowLayer,
+  .scene-snow-layer {
+    display: none;
+  }
+
+}
+
+/* Testitoiminnot näkyvät vain, kun testDate on asetettu. */
+.test-reset-btn {
+  border-top: 1px solid rgba(var(--cyan-rgb), .3);
+  color: var(--text-muted);
+  font-size: .9rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ========================================================================== 
+   V4.5: BRÄNDI, TERVETULONÄKYMÄ JA YHTENÄINEN NAVIGOINTI
+   ========================================================================== */
+
+
+
+.brand-title-mobile {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .brand-title-desktop {
+    display: none;
+  }
+
+  .brand-title-mobile {
+    display: inline;
+  }
+
+  .brand-title {
+    font-size: clamp(.72rem, 2.8vw, 1rem);
+    letter-spacing: .015em;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    text-align: left;
+  }
+
+  .brand-btn {
+    min-width: 0;
+  }
+}
+
+
+
+/* Ensimmäisen vierailun näkymä: ei korttia, yläpalkkia tai lisävalikkoa. */
+.view-welcome {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 84px 24px 32px;
+  text-align: center;
+}
+
+.view-welcome::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: '';
+  background: radial-gradient(ellipse at center, rgba(6, 9, 19, .78), rgba(6, 9, 19, .35) 70%, rgba(6, 9, 19, .18));
+}
+
+.welcome-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: min(100%, 620px);
+  text-shadow: 0 2px 12px #080b16;
+}
+
+
+.welcome-logo {
+  width: clamp(120px, 30vw, 220px);
+  height: auto;
+}
+
+
+#welcomeTitle {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(1.45rem, 4vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--gold);
+  overflow-wrap: anywhere;
+}
+
+#welcomeYear {
+  display: block;
+  margin-top: 8px;
+  font-size: 1.15em;
+}
+
+.welcome-greeting {
+  color: var(--text-main);
+  font-size: clamp(1rem, 2.4vw, 1.3rem);
+  font-weight: 700;
+}
+
+.welcome-description {
+  max-width: 440px;
+  color: var(--text-main);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+/* Shared gold CTA surface, also used by the language selector. */
+.welcome-start,
+.language-switch {
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-sm);
+  background: #30291f;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 800;
+  box-shadow: 0 0 20px rgba(var(--gold-rgb), .23);
+  transition: box-shadow .2s ease, background .2s ease;
+}
+
+.welcome-start:hover,
+.welcome-start:focus-visible,
+.language-switch:hover,
+.language-switch:focus-within {
+  background: #403522;
+  box-shadow: 0 0 28px rgba(var(--gold-rgb), .5);
+}
+
+.welcome-start {
+  margin-top: 8px;
+  padding: 14px 28px;
+  min-height: 48px;
+  color: var(--gold);
+  font-size: .92rem;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+
+.welcome-active #snowLayer {
+  --snow-color: #f3f8ff;
+}
+
+.creator-credit {
+  margin-top: 24px;
+  color: var(--text-muted);
+  font-size: .9rem;
+}
+
+/* Valkoiset nuolet kuvan sivuille. Kun tila loppuu, nuoli on kuvan päällä. */
+.door-media-row {
+  position: relative;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.door-media-row .modal-nav-prev {
+  left: 0;
+}
+
+.door-media-row .modal-nav-next {
+  right: 0;
+}
+
+.modal-nav-btn {
+  border: 0;
+  border-radius: 0;
+  color: #fff;
+  transition: opacity .12s ease, text-shadow .12s ease;
+}
+
+.modal-nav-btn:hover:not(:disabled),
+.modal-nav-btn:focus-visible:not(:disabled) {
+  background: transparent;
+  text-shadow: 0 1px 5px #000, 0 0 9px #fff;
+}
+
+/* Säilytetään maiseman nykyinen koko; hyödynnetään vapaat reunukset. */
+.scene-modal-box {
+  --scene-width: min(1200px, 94vw, calc((100dvh - 32px) * var(--scene-ratio)));
+  --scene-nav-offset: clamp(-44px, calc((52px - (100vw - var(--scene-width)) / 2) * 100), 8px);
+  width: var(--scene-width);
+}
+
+.scene-modal-box .modal-nav-prev {
+  left: var(--scene-nav-offset);
+}
+
+.scene-modal-box .modal-nav-next {
+  right: var(--scene-nav-offset);
+}
+
+@media (orientation: portrait) {
+  .scene-modal-box {
+    --scene-width: min(640px, 94vw, calc((100dvh - 32px) * var(--scene-ratio)));
+  }
+}
+
+/* Pehmeä siirtymä aloituksesta päivän luukkuun. Tausta ristihäivytetään entiseen tapaan. */
+.welcome-transition .view-stage,
+.welcome-transition .top-bar {
+  animation: welcome-enter .5s ease-out both;
+}
+
+@keyframes welcome-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ========================================================================== 
+   V4.6: KIELIVALINTA JA LUUKKUMODAALIN VIIMEISTELY
+   ========================================================================== */
+
+/* Sama materiaali, typografia ja korostus kuin tervetulon CTA:ssa. */
+.language-switch {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 3px;
+  font-size: .75rem;
+  color: var(--text-muted);
+}
+
+
+.language-switch button {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.language-switch button[aria-pressed="true"],
+.language-switch button:hover {
+  color: var(--gold);
+}
+
+.language-switch button:focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: -3px;
+}
+
+.welcome-language {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 2;
+}
+
+
+
+
+
+/* Kapealla näytöllä brändi saa rivittyä, mutta ohjaimet eivät kutistu. */
+@media (max-width: 480px) {
+  .top-bar {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+
+  .header-actions {
+    gap: 5px;
+  }
+
+  .brand-btn {
+    gap: 5px;
+    padding: 4px 6px;
+  }
+
+
+  #brand-logo {
+    width: 30px;
+    height: 30px;
+  }
+
+  .brand-title {
+    font-size: clamp(.64rem, 2.45vw, .76rem);
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+
+  .menu-toggle {
+    width: 36px;
+    height: 44px;
+  }
+
+  .language-switch {
+    font-size: .68rem;
+    padding-inline: 1px;
+  }
+
+  .language-switch button {
+    min-width: 29px;
+    padding-inline: 2px;
+  }
+}
+
+/* Otsikko käyttää kuvan koko leveyttä; rasti kuuluu kortin reunaan. */
+
+
+.story-modal-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border-radius: calc(var(--radius-lg) - 9px);
+  z-index: 5;
+}
+
+@media (max-width: 460px) {
+  .modal-day-badge {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    padding-right: 44px;
+  }
+}
+
+/* Yhtenäinen kuvakehys avausanimaatiossa ja modaalissa */
+.reveal-media,
+.modal-media-frame,
+.scene-modal-frame {
+  border: 1px solid var(--gold);
+  box-shadow: 0 0 14px rgba(var(--gold-rgb), 0.3);
+}

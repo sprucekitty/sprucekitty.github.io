@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nörttikoalan joulukalenteri 2026</title>
+  <meta name="description" content="24 päivää teknologiaa, joulun taikaa ja pieniä seikkailuja cyberpunk-maailmassa." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fi_FI" />
+  <meta property="og:locale:alternate" content="en_GB" />
+  <meta property="og:title" content="Nörttikoalan joulukalenteri 2026" />
+  <meta property="og:description" content="24 päivää teknologiaa, joulun taikaa ja pieniä seikkailuja cyberpunk-maailmassa." />
+  <link rel="canonical" href="https://sprucekitty.github.io/advent-calendar-2026/" />
+  <meta property="og:url" content="https://sprucekitty.github.io/advent-calendar-2026/" />
+  <meta property="og:image" content="https://sprucekitty.github.io/advent-calendar-2026/assets/brand/share-preview.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Nörttikoala neonvärisissä aurinkolaseissa" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="assets/brand/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Koko ruudun adventtitausta päivän näkymässä ja luukkumodaalissa -->
+  <div id="advent-bg" aria-hidden="true" hidden></div>
+  <div id="snowLayer" aria-hidden="true" hidden></div>
+
+  <!-- Yläpalkki -->
+  <header class="top-bar" id="topBar" hidden>
+    <button type="button" class="brand-btn" id="brandHomeBtn" aria-label="Nörttikoalan joulukalenteri – Päivän luukku">
+      <img id="brand-logo" src="assets/brand/koala-logo.png" alt="" />
+      <span class="brand-title"><span class="brand-title-desktop">Nörttikoalan joulukalenteri 2026</span><span class="brand-title-mobile">Nörttikoalan joulu 2026</span></span>
+    </button>
+
+    <div class="header-actions">
+      <div class="language-switch" role="group" aria-label="Kieli / Language">
+        <button type="button" data-language="fi" lang="fi" aria-label="Suomi" aria-pressed="true">FI</button>
+        <span aria-hidden="true">/</span>
+        <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="menu-toggle sound-toggle" id="soundToggleBtn" aria-label="Ääniefektit" aria-pressed="false" title="Ääniefektit: pois">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 9h4l5-4v14l-5-4H3z" />
+          <path class="sound-on-icon" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />
+          <path class="sound-off-icon" d="m16 9 6 6m0-6-6 6" />
+        </svg>
+      </button>
+      <button type="button" class="menu-toggle" id="menuToggleBtn" aria-label="Valikko" aria-expanded="false" aria-controls="navDrawer">&#9776;</button>
+    </div>
+  </header>
+
+  <!-- Hampurilaisvalikko -->
+  <div class="nav-backdrop" id="navBackdrop" hidden></div>
+  <nav class="nav-drawer" id="navDrawer" aria-label="Päävalikko" hidden>
+    <button type="button" class="nav-btn is-active" data-view="stage">Päivän luukku</button>
+    <button type="button" class="nav-btn" data-view="grid">Kalenteri</button>
+    <button type="button" class="nav-btn" data-view="scenes">Maisemat</button>
+    <button type="button" class="nav-btn" data-view="info">Tietoa</button>
+    <button type="button" class="nav-btn test-reset-btn" id="resetTestBtn" hidden>Nollaa testihistoria</button>
+  </nav>
+
+  <p class="sr-only" id="testFeedback" role="status" aria-live="polite"></p>
+
+  <!-- Päänäkymät -->
+  <main class="app-main" id="appMain">
+    <p id="appError" class="app-error" role="alert" hidden></p>
+    <!-- Vain ensimmäisen vierailun tervetulonäkymä -->
+    <section id="view-welcome" class="view-welcome" aria-labelledby="welcomeTitle" hidden>
+      <div class="welcome-language">
+      <div class="language-switch" role="group" aria-label="Kieli / Language">
+        <button type="button" data-language="fi" lang="fi" aria-label="Suomi" aria-pressed="true">FI</button>
+        <span aria-hidden="true">/</span>
+        <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+      </div>
+      </div>
+      <div class="welcome-content">
+        <img class="welcome-logo" src="assets/brand/koala-logo.png" alt="" />
+        <h1 id="welcomeTitle"><span id="welcomeName">Nörttikoalan joulukalenteri</span> <span id="welcomeYear">2026</span></h1>
+        <p class="welcome-greeting">Tervetuloa Nörttikoalan maailmaan!</p>
+        <p class="welcome-description">24 päivää teknologiaa, joulun taikaa ja pieniä seikkailuja cyberpunk-maailmassa.</p>
+        <button type="button" id="welcomeStartBtn" class="welcome-start">Astu jouluun</button>
+      </div>
+    </section>
+    <!-- 1. Päivän luukku -->
+    <section id="view-stage" class="view-stage" aria-label="Päivän luukku" hidden></section>
+
+    <!-- 2. Kalenteri (24 luukkua) -->
+    <section id="view-grid" class="view-container" aria-label="Kalenteri" hidden>
+      <h1 class="section-heading">Kalenteri</h1>
+      <div class="calendar-grid" id="calendarGrid"></div>
+      <div class="bonus-area" id="bonusArea" hidden>
+        <button type="button" class="select-card bonus-card" id="bonusCard" data-kind="bonus">
+          <svg class="bonus-gift" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 20h34v23H7zM4 13h40v8H4zM24 13v30M24 13C6 13 9 0 17 5c4 2 7 8 7 8Zm0 0C42 13 39 0 31 5c-4 2-7 8-7 8Z" />
+          </svg>
+          <span class="bonus-label">BONUS</span>
+        </button>
+        <p>Salainen jouluyllätys!</p>
+      </div>
+    </section>
+
+    <!-- 3. Maisemat (4 adventtitaustaa) -->
+    <section id="view-scenes" class="view-container" aria-label="Maisemat" hidden>
+      <h1 class="section-heading">Maisemat</h1>
+      <div class="calendar-grid" id="scenesGrid"></div>
+    </section>
+
+    <!-- 4. Tietoa -->
+    <section id="view-info" class="view-container" aria-label="Tietoa" hidden>
+      <h1 class="section-heading">Tietoa</h1>
+      <div class="info-card" id="infoContent">
+        <div id="infoText"></div>
+        <section class="audio-credits" aria-labelledby="audioCreditsTitle">
+          <h2 id="audioCreditsTitle">Äänitehosteet</h2>
+          <p><span id="audioSourceName">Kulkuset, rytmikäs kilinä (2003) – Yle Arkisto.</span><br />
+            <a href="https://freesound.org/people/YleArkisto/sounds/370787/" target="_blank" rel="noopener noreferrer">Lähde: Freesound</a> ·
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.
+          </p>
+          <p id="audioChanges">Äänitettä on lyhennetty, äänenvoimakkuutta säädetty, lisätty alku- ja loppuhäivytykset sekä pakattu uudelleen MP3-muotoon.</p>
+        </section>
+        <p class="creator-credit">Sprucekittys @ 2026</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Luukkumodaali -->
+  <div class="modal-overlay" id="doorModal" role="dialog" aria-modal="true" aria-labelledby="modalDayTitle" hidden>
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-heading-group">
+          <span class="modal-day-badge" id="modalDayBadge"></span>
+          <h2 class="modal-day-title" id="modalDayTitle"></h2>
+        </div>
+      </div>
+      <button type="button" class="modal-close-btn story-modal-close" id="doorModalCloseBtn" aria-label="Sulje">&times;</button>
+      <div class="door-media-row">
+        <div class="modal-media-frame" id="doorModalMedia">
+          <div id="doorMediaContent" class="door-media-content"></div>
+        </div>
+        <button type="button" class="modal-nav-btn modal-nav-prev" id="doorPrevBtn" aria-label="Edellinen luukku">&lsaquo;</button>
+        <button type="button" class="modal-nav-btn modal-nav-next" id="doorNextBtn" aria-label="Seuraava luukku">&rsaquo;</button>
+      </div>
+      <p class="modal-story-text" id="modalStoryText"></p>
+      <button type="button" class="bonus-invitation" id="bonusInvitation" hidden>Salainen jouluyllätys on avattu! Avaa bonus ✦</button>
+    </div>
+  </div>
+
+  <!-- Bonusluukku -->
+  <div class="modal-overlay" id="bonusModal" role="dialog" aria-modal="true" aria-labelledby="bonusTitle" hidden>
+    <div class="modal-box bonus-modal-box">
+      <div class="modal-header">
+        <div class="modal-heading-group">
+          <span class="modal-day-badge">Bonus</span>
+          <h2 class="modal-day-title" id="bonusTitle"></h2>
+        </div>
+      </div>
+      <button type="button" class="modal-close-btn story-modal-close" id="bonusModalCloseBtn" aria-label="Sulje">&times;</button>
+      <div class="modal-media-frame" id="bonusMedia"></div>
+      <p class="modal-story-text" id="bonusStory"></p>
+    </div>
+  </div>
+
+  <!-- Maisemamodaali (puhdas kuvamodaali ilman luukkutekstejä) -->
+  <div class="modal-overlay" id="sceneModal" role="dialog" aria-modal="true" aria-label="Adventtimaisema" hidden>
+    <div class="modal-box scene-modal-box">
+      <button type="button" class="modal-close-btn scene-modal-close" id="sceneModalCloseBtn" aria-label="Sulje">&times;</button>
+      <div class="scene-modal-frame" id="sceneModalFrame">
+        <div class="scene-media-content" id="sceneMediaContent"></div>
+        <div class="scene-snow-layer" id="sceneSnowLayer" aria-hidden="true" hidden></div>
+      </div>
+      <button type="button" class="modal-nav-btn modal-nav-prev" id="scenePrevBtn" aria-label="Edellinen maisema">&lsaquo;</button>
+      <button type="button" class="modal-nav-btn modal-nav-next" id="sceneNextBtn" aria-label="Seuraava maisema">&rsaquo;</button>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

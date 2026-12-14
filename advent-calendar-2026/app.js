@@ -38,7 +38,7 @@
             bonusSurprise: 'Salainen jouluyllätys!', invitation: 'Salainen jouluyllätys on avattu! Avaa bonus ✦',
             audioCredits: 'Äänitehosteet', source: 'Lähde: Freesound',
             audioName: 'Kulkuset, rytmikäs kilinä (2003) – Yle Arkisto.',
-            audioChanges: 'Äänitettä on lyhennetty, äänenvoimakkuutta säädetty, lisätty alku- ja loppuhäivytykset sekä pakattu uudelleen MP3-muotoon.',
+            audioChanges: 'Kulkusten taustaäänenä käytetään alkuperäistä äänitettä. Lyhyitä ääniefektejä varten äänitettä on lyhennetty, äänenvoimakkuutta säädetty, lisätty häivytykset ja pakattu uudelleen MP3-muotoon.',
             close: 'Sulje', previousDoor: 'Edellinen luukku', nextDoor: 'Seuraava luukku',
             previousScene: 'Edellinen maisema', nextScene: 'Seuraava maisema',
             landscape: 'Adventtimaisema', bonusLandscape: 'Bonusmaisema', extraLandscape: 'Bonusmaisema 2', advent: 'adventti',
@@ -58,7 +58,7 @@
             bonusSurprise: 'A secret Christmas surprise!', invitation: 'The secret Christmas surprise is unlocked! Open bonus ✦',
             audioCredits: 'Sound effects', source: 'Source: Freesound',
             audioName: 'Kulkuset, rytmikäs kilinä (2003) – Yle Archives (rhythmic sleigh bells).',
-            audioChanges: 'The recording has been shortened, its volume adjusted, fades added at the beginning and end, and re-encoded as MP3.',
+            audioChanges: 'The original recording is used as background sound. For short sound effects, it has been shortened, its volume adjusted, fades added and re-encoded as MP3.',
             close: 'Close', previousDoor: 'Previous door', nextDoor: 'Next door',
             previousScene: 'Previous landscape', nextScene: 'Next landscape',
             landscape: 'Advent landscape', bonusLandscape: 'Bonus landscape', extraLandscape: 'Bonus landscape 2', advent: 'Advent',
@@ -175,6 +175,12 @@
             throw Error('testDate: käytä YYYY-MM-DD tai null.');
         if (!Array.isArray(c.doors) || c.doors.length !== 24 || !c.doors.every((d, i) => d.day === i + 1 && typeof d.title === 'string' && typeof d.text === 'string' && ['image', 'video'].includes(d.type) && typeof d.src === 'string'))
             throw Error('Konfiguraatiossa on oltava 24 järjestyksessä olevaa luukkua.');
+        // Vain ruudukon järjestys muuttuu; päivämäärät ja selaus ovat kronologisia.
+        if (c.calendarOrder != null && (!Array.isArray(c.calendarOrder) || c.calendarOrder.length !== 24 ||
+            new Set(c.calendarOrder).size !== 24 || !c.calendarOrder.every(n => Number.isInteger(n) && n >= 1 && n <= 24)))
+            throw Error('calendarOrder: käytä jokaista luukun numeroa 1–24 täsmälleen kerran.');
+        if (c.audio?.ambient != null && (typeof c.audio.ambient !== 'string' || !c.audio.ambient))
+            throw Error('Virheellinen taustaäänen polku.');
         if (!Array.isArray(c.adventWeeks) || c.adventWeeks.length !== 4 || !c.adventWeeks.every((w, i) => w.week === i + 1 && typeof w.desktopImage === 'string' && typeof w.mobileImage === 'string' && (w.snow === undefined || typeof w.snow === 'boolean')))
             throw Error('Konfiguraatiossa on oltava neljä adventtimaisemaa.');
         if (c.bonus != null && (!['image', 'video'].includes(c.bonus.type) || !['title', 'text', 'src'].every(key => typeof c.bonus[key] === 'string')))
@@ -297,15 +303,26 @@
         }
         activeTones.clear();
     }
-    async function playSound(kind) {
+    // Koko kulkusäänite jatkuu saman modaalin selaamisen ajan. Videoilla ei ole taustaääntä.
+    function syncModalSound(kind, n) {
+        const item = kind === 'door' ? config.doors[n - 1] : kind === 'bonus' ? config.bonus : null;
+        if (item?.type === 'video') {
+            stopSounds();
+            return;
+        }
+        if (!soundEnabled || activeBell?.loop) return;
+        playSound(kind === 'bonus' ? 'bonus' : kind === 'door' && n === 24 ? 'christmas' : 'open', true);
+    }
+    async function playSound(kind, continuous = false) {
         if (!soundEnabled)
             return;
         stopSounds();
         const sequence = soundSequence;
-        const path = config.audio?.[kind] || config.audio?.open;
+        const path = (continuous && config.audio?.ambient) || config.audio?.[kind] || config.audio?.open;
         if (path) {
             // play() kutsutaan suoraan klikkauksen yhteydessä myös iOS:llä.
             const bell = new window.Audio(path);
+            bell.loop = continuous && Boolean(config.audio?.ambient);
             activeBell = bell;
             bell.addEventListener('ended', () => {
                 if (activeBell === bell) activeBell = null;
@@ -388,7 +405,12 @@
         document.body.classList.toggle('christmas-theme', today() === dayDate(24));
     }
     function renderBonus() {
-        $('bonusArea').hidden = !bonusAvailable();
+        const available = bonusAvailable();
+        $('bonusArea').hidden = !available;
+        const button = $('bonusCard');
+        button.classList.toggle('is-opened', available && state.bonusViewed);
+        button.setAttribute('aria-label', `BONUS, ${t(state.bonusViewed && available ? 'opened' : 'available')}`);
+        renderCardPreview(button, 'bonus', null, available && state.bonusViewed);
     }
     // Shared UI decoration. No duplicated SVG IDs or external image requests.
     const pattern = `<svg class="door-pattern-bg" viewBox="0 0 200 200" fill="none" aria-hidden="true">
@@ -418,7 +440,36 @@
         const bonusScene = scene && n >= 5;
         const number = bonusScene ? String(n - 4) : n;
         const label = scene ? (bonusScene ? 'BONUS' : t('advent').toUpperCase()) : advent ? t('adventLabel')(advent.week).toUpperCase() : '';
-        button.innerHTML = `${pattern}<span aria-hidden="true" class="card-number ${scene && !bonusScene ? 'advent-number' : ''}">${number}</span>${label ? `<span class="card-label">${label}</span>` : ''}${!unlocked ? lock : ''}`;
+        // Säilytä jo ladattu kuva, kun esimerkiksi toinen luukku avataan.
+        const faceKey = JSON.stringify([number, label, scene, bonusScene, unlocked]);
+        if (button.dataset.faceKey !== faceKey) {
+            button.innerHTML = `${pattern}<span aria-hidden="true" class="card-number ${scene && !bonusScene ? 'advent-number' : ''}">${number}</span>${label ? `<span class="card-label">${label}</span>` : ''}${!unlocked ? lock : ''}`;
+            button.dataset.faceKey = faceKey;
+        }
+        // Päivän luukku säilyy numerokorttina myös katsomisen jälkeen.
+        renderCardPreview(button, kind, n, opened && !daily);
+    }
+    // Avatun kortin kuva ei muuta kortin kokoa. Videoista käytetään vain posteria.
+    // Jos kuva ei lataudu, alkuperäinen kultainen numerokortti jää näkyviin.
+    function renderCardPreview(button, kind, n, opened) {
+        const previous = button.querySelector('.card-preview');
+        if (!opened) {
+            previous?.remove();
+            return;
+        }
+        const options = previewOptions(kind, n);
+        const key = JSON.stringify([kind, n, options.src || '', kind === 'scene' && state.portrait]);
+        if (previous?.dataset.previewKey === key) return;
+        previous?.remove();
+        const preview = document.createElement('span');
+        preview.className = 'card-preview';
+        preview.id = `card-preview-${button.id || `${kind}-${n}`}`;
+        preview.dataset.previewKey = key;
+        preview.setAttribute('aria-hidden', 'true');
+        button.append(preview);
+        renderMedia(preview, { ...options, lazy: true }, () => {
+            preview.classList.toggle('is-ready', Boolean(preview.querySelector('img, svg')));
+        });
     }
     function makeCard(kind, n, daily = false) {
         const b = document.createElement('button');
@@ -450,7 +501,7 @@
         const waiting = today() < dayDate(1);
         status.hidden = !waiting && !config.testDate;
         status.textContent = [waiting ? t('waiting')(config.year) : '', config.testDate ? `${t('test')}: ${config.testDate}` : ''].filter(Boolean).join(' · ');
-        for (const [id, kind, list] of [['calendarGrid', 'door', config.doors.map(d => d.day)], ['scenesGrid', 'scene', [...weeks.map(w => w.week), ...visibleBonusScenes()]]]) {
+        for (const [id, kind, list] of [['calendarGrid', 'door', config.calendarOrder ?? config.doors.map(d => d.day)], ['scenesGrid', 'scene', [...weeks.map(w => w.week), ...visibleBonusScenes()]]]) {
             const grid = $(id);
             for (const button of [...grid.children]) {
                 if (!list.includes(Number(button.dataset.number)))
@@ -473,7 +524,7 @@
         }
         container.replaceChildren();
     }
-    function renderMedia(container, { src, type = 'image', alt = '' }, onReady = () => { }) {
+    function renderMedia(container, { src, type = 'image', alt = '', lazy = false }, onReady = () => { }) {
         clearMedia(container);
         const showMissing = () => {
             const p = document.createElement('p');
@@ -494,8 +545,13 @@
             media.playsInline = true;
             media.setAttribute('aria-label', alt);
         }
-        else
+        else {
             media.alt = alt;
+            if (lazy) {
+                media.loading = 'lazy';
+                media.decoding = 'async';
+            }
+        }
         media.addEventListener('error', () => {
             if (media.parentElement === container) {
                 clearMedia(container);
@@ -590,6 +646,7 @@
         const job = pendingOpening;
         pendingOpening = null;
         cleanupMotion(job);
+        stopSounds();
     }
     function finishModalMotion() {
         if (!modalTransition) return;
@@ -619,7 +676,9 @@
             showModal(kind, n, button);
             return;
         }
-        const first = kind === 'bonus' ? !state.bonusViewed : !(kind === 'scene' ? state.viewedScenes : state.opened).has(n);
+        // Päivän luukku avataan aina saranoidulla kannella; ruudukossa vain ensimmäisellä kerralla.
+        const useHinge = button.id === 'dailyDoorBtn' || (kind === 'bonus'
+            ? !state.bonusViewed : !(kind === 'scene' ? state.viewedScenes : state.opened).has(n));
         const rect = button.getBoundingClientRect();
         const layer = motionLayer(rect);
         const job = { button, layer, originalVisibility: button.style.visibility, animations: [], timer: null };
@@ -628,7 +687,7 @@
         preview.id = 'opening-preview';
         preview.className = 'reveal-media';
         layer.append(preview);
-        if (first) {
+        if (useHinge) {
             const face = button.cloneNode(true);
             face.removeAttribute('id');
             face.removeAttribute('data-kind');
@@ -642,7 +701,7 @@
         }
         button.style.visibility = 'hidden';
         // Ääni aloitetaan käyttäjän klikkauksesta, jotta mobiiliselaimet sallivat toiston.
-        playSound(kind === 'bonus' ? 'bonus' : kind === 'door' && n === 24 ? 'christmas' : 'open');
+        syncModalSound(kind, n);
         let started = false;
         const start = () => {
             if (started || pendingOpening !== job) return;
@@ -750,6 +809,7 @@
         }
         state.modal = kind;
         state.selected = n;
+        if (!openingSoundPlayed) syncModalSound(kind, n);
         renderBackground();
         if (kind === 'door') {
             const d = config.doors[n - 1];
@@ -772,8 +832,6 @@
             renderMedia($('doorMediaContent'), {
                 src: d.src, type: d.type, alt: d.type === 'video' ? localized(d, 'title') : localized(d, 'alt') || ''
             });
-            if (!openingSoundPlayed)
-                playSound(n === 24 ? 'christmas' : 'open');
         }
         else if (kind === 'scene') {
             if (!state.viewedScenes.has(n)) {
@@ -782,7 +840,6 @@
                 renderCards();
             }
             renderMedia($('sceneMediaContent'), landscapeOptions(sceneByNumber(n)));
-            if (!openingSoundPlayed) playSound('open');
         }
         else {
             const bonus = config.bonus;
@@ -796,7 +853,6 @@
                 saveFlag(bonusViewedKey);
                 renderCards();
             });
-            if (!openingSoundPlayed) playSound('bonus');
         }
         modalButtons();
         $(kind + 'Modal').hidden = false;
@@ -811,6 +867,7 @@
     }
     function closeModal(immediate = false) {
         if (!state.modal) return;
+        stopSounds();
         if (modalTransition?.closing) {
             if (!immediate) return;
             finishModalMotion();
@@ -839,8 +896,10 @@
                 } catch { renderMedia(preview, { ...previewOptions(kind, state.selected), src: '' }); }
             } else if (media) preview.append(media.cloneNode(true));
             const overlay = $(kind + 'Modal');
-            const job = { layer, overlay, closing: true, animations: [], timer: null };
+            const job = { layer, overlay, button: target, originalVisibility: target.style.visibility,
+                closing: true, animations: [], timer: null };
             modalTransition = job;
+            target.style.visibility = 'hidden';
             overlay.classList.add('is-morph-closing');
             const animation = animateMotion(layer, morphFrames(from, rect), transitionTiming.close);
             job.animations.push(animation);
@@ -910,6 +969,7 @@
         if (modalTransition?.closing) closeModal(true);
         else finishModalMotion();
         state.portrait = orientation.matches;
+        renderCards();
         renderBackground();
         if (state.modal === 'scene')
             renderMedia($('sceneMediaContent'), landscapeOptions(sceneByNumber(state.selected)));

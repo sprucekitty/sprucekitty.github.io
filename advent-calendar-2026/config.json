@@ -2,14 +2,41 @@
   "year": 2026,
   "title": "Nörttikoalan joulukalenteri 2026",
   "testDate": null,
+  "calendarOrder": [
+    17,
+    3,
+    22,
+    8,
+    12,
+    24,
+    1,
+    19,
+    6,
+    14,
+    10,
+    21,
+    23,
+    5,
+    16,
+    2,
+    9,
+    20,
+    13,
+    4,
+    18,
+    11,
+    7,
+    15
+  ],
   "audio": {
     "open": "assets/audio/sleigh-bells.mp3",
     "christmas": "assets/audio/christmas-eve.mp3",
-    "bonus": "assets/audio/bonus.mp3"
+    "bonus": "assets/audio/bonus.mp3",
+    "ambient": "assets/audio/sleigh-bells-full.mp3"
   },
   "info": [
     "Nörttikoalan Joulukalenteri tuo 24 kyberpunk-henkistä jouluyllätystä joulukuun jokaiselle päivälle.",
-    "Uusi luukku avautuu joka päivä 1.–24. joulukuuta. Jo avatut luukut jäävät talteen selaimeesi kultaisella numerolla merkittynä, ja voit selata niitä uudelleen Kalenteri-näkymässä.",
+    "Uusi luukku avautuu joka päivä 1.–24. joulukuuta. Avattujen luukkujen kuvat jäävät näkyviin kultaisissa kehyksissä. Avaushistoria säilyy selaimessasi, ja voit avata kuvat uudelleen Kalenteri-näkymässä.",
     "Päivän luukun taustamaisema vaihtuu neljän adventtisunnuntain tahdissa, ja jo alkaneita adventtimaisemia pääsee katsomaan Maisemat-valikosta."
   ],
   "adventWeeks": [
@@ -338,30 +365,30 @@
   ],
   "bonus": {
     "title": "Nörttikoalan joulu",
-    "text": "Nörttikoalan on aika vaihtaa lumihiutaleet Gran Canarian aurinkoon, neonvalaistuille rantakaduille ja sähköisille skeittilaudoille. Hyvää joulua!",
+    "text": "Nörttikoalan on aika vaihtaa lumihiutaleet etelän aurinkoon, neonvalaistuille rantakaduille ja sähköisille skeittilaudoille. Hyvää joulua!",
     "src": "assets/bonus/bonus.jpg",
     "type": "image",
     "scenery": {
       "desktopImage": "assets/scenery/bonus-16x9.jpg",
       "mobileImage": "assets/scenery/bonus-9x16.jpg",
       "snow": false,
-      "alt": "Jouluinen neonvalaistu rantamaisema Gran Canarialla.",
-      "altEn": "Christmas lights and neon on the Gran Canaria coast."
+      "alt": "Jouluinen neonvalaistu skeittipuisto.",
+      "altEn": "Christmas lights and neon at the skatepark."
     },
     "titleEn": "Nerdy Koala’s Christmas",
-    "textEn": "It is time for Nerdy Koala to swap snowflakes for the sunshine of Gran Canaria, neon-lit beach promenades and electric skateboards. Merry Christmas!",
+    "textEn": "It is time for Nerdy Koala to swap snowflakes for the sunshine of holiday paradise, neon-lit beach promenades and electric skateboards. Merry Christmas!",
     "extraScene": {
       "desktopImage": "assets/scenery/bonus-extra-16x9.jpg",
       "mobileImage": "assets/scenery/bonus-extra-9x16.jpg",
       "snow": false,
-      "alt": "Koalaperhe skeittaa jouluisella, neonvalaistulla rantabulevardilla auringonlaskussa.",
-      "altEn": "A koala family skateboards along a neon-lit Christmas promenade at sunset."
+      "alt": "Joulupukki ja Petteri istuvat rannalla auringonlaskussa.",
+      "altEn": "Santa Claus and Rudolph sit on the beach at sunset."
     }
   },
   "titleEn": "Nerdy Koala’s Advent Calendar 2026",
   "infoEn": [
     "Nerdy Koala’s Advent Calendar brings 24 cyberpunk-inspired Christmas surprises for the days leading up to Christmas.",
-    "A new door opens each day from 1 to 24 December. Opened doors are saved in your browser and marked with golden numbers. You can revisit them in the Calendar view.",
+    "A new door opens each day from 1 to 24 December. Opened doors keep their pictures visible in golden frames. Your opening history is saved in your browser, and you can revisit the pictures in the Calendar view.",
     "The daily background changes with the four Advent Sundays. You can revisit the unlocked Advent landscapes in the Landscapes menu."
   ]
 }

@@ -1304,3 +1304,46 @@ body.christmas-theme {
   border: 1px solid var(--gold);
   box-shadow: 0 0 14px rgba(var(--gold-rgb), 0.3);
 }
+
+
+/* V5.1.0: avattu kuva jää luukun sisään. Kortin kultainen kehys säilyy. */
+.card-preview {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  background: var(--surface-card);
+}
+
+.card-preview.is-ready {
+  opacity: 1;
+}
+
+.card-preview > :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* V5.1.2: avattujen kuva- ja maisemakorttien numero näkyy kuvan päällä. */
+.select-card:has(> .card-preview.is-ready) > .card-number {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 3;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: rgba(11, 16, 32, .85);
+  color: var(--gold);
+  font-size: clamp(.85rem, 2vw, 1.15rem);
+  line-height: 1.15;
+  pointer-events: none;
+}
+
+/* Adventin järjestysluvun piste kuuluu samaan numeropintaan. */
+.select-card:has(> .card-preview.is-ready) > .advent-number::after {
+  position: static;
+}

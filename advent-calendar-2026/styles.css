@@ -1383,3 +1383,12 @@ body.christmas-theme {
   --cyan: var(--available-cyan);
   --cyan-rgb: var(--available-cyan-rgb);
 }
+
+.welcome-start:focus-visible {
+    outline-offset: -2px;
+}
+
+.secondary-cta:focus-visible {
+    outline-color: var(--cyan) !important;
+    outline-offset: -2px;
+}

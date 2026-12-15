@@ -1,10 +1,9 @@
 :root {
   --bg-deep: #0b1020;
-  --surface-glass: rgba(9, 14, 28, 0.82);
+  --bar-gradient-stops: rgba(6, 9, 19, 0.86) 0%, rgba(6, 9, 19, 0.52) 72%, rgba(6, 9, 19, 0) 100%;
   --surface-card: rgba(20, 27, 45, 0.94);
   --cyan: #82e1ed;
   --cyan-rgb: 130, 225, 237;
-  --magenta-rgb: 220, 140, 229;
   --gold-rgb: 255, 218, 145;
   --warm-accent: #e9aa81;
   --magenta: #dc8ce5;
@@ -86,7 +85,7 @@ body.modal-open #advent-bg {
   justify-content: space-between;
   gap: 12px;
   padding: 0 clamp(14px, 3vw, 32px);
-  background: linear-gradient(180deg, rgba(6, 9, 19, 0.86) 0%, rgba(6, 9, 19, 0.52) 72%, rgba(6, 9, 19, 0) 100%);
+  background: linear-gradient(180deg, var(--bar-gradient-stops));
 }
 
 .brand-btn {
@@ -217,13 +216,16 @@ body.modal-open #advent-bg {
   z-index: 10;
   width: 100%;
   min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
 }
 
 /* 1. PÄIVÄN LUUKKU */
 
 .view-stage {
   width: 100%;
-  min-height: 100dvh;
+  min-height: 0;
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -291,9 +293,6 @@ body.modal-open #advent-bg {
 .info-card strong {
   color: var(--cyan);
 }
-
-
-
 
 /* ==========================================================================
    MODAALIT (LUUKKUMODAALI TEKSTEINEEN & PUHDAS MAISEMAMODAALI)
@@ -422,17 +421,17 @@ body.modal-open #advent-bg {
   height: 44px;
   display: grid;
   place-items: center;
-  border-radius: var(--radius-sm);
-  border: 1px solid transparent;
+  border-radius: 0;
+  border: 0;
   background: transparent;
-  color: #f3f8ff;
+  color: #fff;
   font-family: 'Space Grotesk', sans-serif;
   font-size: 1.65rem;
   font-weight: 700;
   line-height: 1;
   text-shadow: 0 1px 5px #000, 0 0 8px #000;
   cursor: pointer;
-  transition: background-color 0.12s ease, border-color 0.12s ease;
+  transition: opacity .12s ease, text-shadow .12s ease;
 }
 
 .modal-nav-prev {
@@ -445,8 +444,8 @@ body.modal-open #advent-bg {
 
 .modal-nav-btn:hover:not(:disabled),
 .modal-nav-btn:focus-visible:not(:disabled) {
-  background: rgba(8, 12, 24, .72);
-  border-color: rgba(255, 255, 255, .25);
+  background: transparent;
+  text-shadow: 0 1px 5px #000, 0 0 9px #fff;
 }
 
 .modal-nav-btn:disabled {
@@ -607,7 +606,9 @@ body.modal-open #advent-bg {
 
 .scene-modal-box {
   --scene-ratio: 1.777778;
-  width: min(1200px, 94vw, calc((100dvh - 32px) * var(--scene-ratio)));
+  --scene-width: min(1200px, 94vw, calc((100dvh - 32px) * var(--scene-ratio)));
+  --scene-nav-offset: clamp(-44px, calc((52px - (100vw - var(--scene-width)) / 2) * 100), 8px);
+  width: var(--scene-width);
   padding: 0;
   border: 0;
   border-radius: var(--radius-md);
@@ -618,6 +619,8 @@ body.modal-open #advent-bg {
 }
 
 .scene-modal-frame {
+  position: relative;
+  container-type: size;
   width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
@@ -625,14 +628,10 @@ body.modal-open #advent-bg {
   background: var(--bg-deep);
 }
 
-.scene-modal-frame img, .scene-modal-frame svg {
-  object-fit: contain;
-}
-
 @media (orientation: portrait) {
   .scene-modal-box {
     --scene-ratio: .5625;
-    width: min(640px, 94vw, calc((100dvh - 32px) * var(--scene-ratio)));
+    --scene-width: min(640px, 94vw, calc((100dvh - 32px) * var(--scene-ratio)));
   }
 
   .scene-modal-frame {
@@ -642,11 +641,6 @@ body.modal-open #advent-bg {
 
 body.modal-open {
   overflow: hidden;
-}
-
-button:focus-visible {
-  outline: 2px solid var(--gold) !important;
-  outline-offset: 3px;
 }
 
 .app-error {
@@ -690,7 +684,6 @@ button:focus-visible {
   display: none;
 }
 
-
 /* Lumisade näkymien taustalla ja valituissa ulkomaisemissa. */
 
 #snowLayer {
@@ -703,11 +696,6 @@ button:focus-visible {
 
 body.modal-open #snowLayer {
   z-index: 51;
-}
-
-.scene-modal-frame {
-  position: relative;
-  container-type: size;
 }
 
 .scene-media-content {
@@ -811,8 +799,6 @@ body.modal-open #snowLayer {
   overflow: hidden;
   border-radius: var(--radius-md);
   background: var(--surface-card);
-  border: 1px solid var(--gold);
-  box-shadow: 0 0 14px rgba(var(--gold-rgb), 0.3);
 }
 .reveal-media > :is(img, svg, canvas) {
   display: block;
@@ -854,7 +840,7 @@ body.christmas-theme {
   --cyan-rgb: 255, 209, 138;
   --magenta: #e9aa81;
   --snow-color: #ffe0a2;
-  --surface-glass: rgba(36, 25, 15, .9);
+  --bar-gradient-stops: #332315e8, #22180b88 72%, transparent;
 }
 
 .christmas-theme #calendarGrid,
@@ -862,10 +848,6 @@ body.christmas-theme {
   --cyan: #82e1ed;
   --cyan-rgb: 130, 225, 237;
   --magenta: #dc8ce5;
-}
-
-.christmas-theme .top-bar {
-  background: linear-gradient(180deg, #332315e8, #22180b88 72%, transparent);
 }
 
 .christmas-theme .section-heading {
@@ -963,8 +945,6 @@ body.christmas-theme {
    V4.5: BRÄNDI, TERVETULONÄKYMÄ JA YHTENÄINEN NAVIGOINTI
    ========================================================================== */
 
-
-
 .brand-title-mobile {
   display: none;
 }
@@ -981,18 +961,11 @@ body.christmas-theme {
   .brand-title {
     font-size: clamp(.72rem, 2.8vw, 1rem);
     letter-spacing: .015em;
-    white-space: normal;
     overflow: visible;
     text-overflow: clip;
-    text-align: left;
   }
 
-  .brand-btn {
-    min-width: 0;
-  }
 }
-
-
 
 /* Ensimmäisen vierailun näkymä: ei korttia, yläpalkkia tai lisävalikkoa. */
 .view-welcome {
@@ -1022,12 +995,10 @@ body.christmas-theme {
   text-shadow: 0 2px 12px #080b16;
 }
 
-
 .welcome-logo {
   width: clamp(120px, 30vw, 220px);
   height: auto;
 }
-
 
 #welcomeTitle {
   font-family: 'Orbitron', sans-serif;
@@ -1057,13 +1028,25 @@ body.christmas-theme {
   line-height: 1.55;
 }
 
-/* Primary CTA */
-.welcome-start {
-  border: 1px solid var(--gold);
+/* CTA – yhteinen rakenne, primary ja secondary omilla väreillään. */
+.welcome-start,
+.secondary-cta {
   border-radius: var(--radius-sm);
-  background: #30291f;
   font-family: 'Orbitron', sans-serif;
   font-weight: 800;
+  padding: 14px 28px;
+  min-height: 48px;
+  font-size: .92rem;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.welcome-start {
+  margin-top: 8px;
+  border: 1px solid var(--gold);
+  background: #30291f;
+  color: var(--gold);
   box-shadow: 0 0 20px rgba(var(--gold-rgb), .23);
   transition: box-shadow .2s ease, background .2s ease;
 }
@@ -1072,37 +1055,33 @@ body.christmas-theme {
 .welcome-start:focus-visible {
   background: #403522;
   box-shadow: 0 0 28px rgba(var(--gold-rgb), .5);
+  outline: none;
 }
 
-.welcome-start {
-  margin-top: 8px;
-  padding: 14px 28px;
-  min-height: 48px;
-  color: var(--gold);
-  font-size: .92rem;
-  letter-spacing: .055em;
-  text-transform: uppercase;
-  cursor: pointer;
+.secondary-cta {
+  border: 1px solid var(--cyan);
+  background: rgba(10, 15, 29, .78);
+  color: var(--cyan);
 }
 
+.secondary-cta:hover,
+.secondary-cta:focus-visible {
+  box-shadow: 0 0 20px rgba(var(--cyan-rgb), .23);
+  outline: none;
+}
 
 .welcome-active #snowLayer {
   --snow-color: #f3f8ff;
 }
 
 /* Shared footer, outside the content cards. */
-.app-main { display: flex; flex-direction: column; }
-.app-main > .view-stage { flex: 1; min-height: 0; }
 .app-footer {
   margin-top: auto;
   padding: 12px 16px max(16px, env(safe-area-inset-bottom));
   color: var(--text-muted);
   font-size: .85rem;
   text-align: center;
-  background: linear-gradient(0deg, rgba(6, 9, 19, 0.86) 0%, rgba(6, 9, 19, 0.52) 72%, rgba(6, 9, 19, 0) 100%);
-}
-.christmas-theme .app-footer {
-  background: linear-gradient(0deg, #332315e8, #22180b88 72%, transparent);
+  background: linear-gradient(0deg, var(--bar-gradient-stops));
 }
 .style-description, .history-settings { margin-top: 24px; }
 .style-description h2, .history-settings h2 {
@@ -1125,22 +1104,6 @@ body.christmas-theme {
 .reset-dialog p { line-height: 1.55; }
 .reset-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 20px; }
 .reset-actions .welcome-start { margin-top: 0; }
-.secondary-cta {
-  border: 1px solid var(--cyan);
-  border-radius: var(--radius-sm);
-  background: rgba(10, 15, 29, .78);
-  font-family: 'Orbitron', sans-serif;
-  font-weight: 800;
-  padding: 14px 28px;
-  min-height: 48px;
-  color: var(--cyan);
-  font-size: .92rem;
-  letter-spacing: .055em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.secondary-cta:hover, .secondary-cta:focus-visible { box-shadow: 0 0 20px rgba(var(--cyan-rgb), .23); }
-
 
 /* Valkoiset nuolet kuvan sivuille. Kun tila loppuu, nuoli on kuvan päällä. */
 .door-media-row {
@@ -1159,38 +1122,13 @@ body.christmas-theme {
   right: 0;
 }
 
-.modal-nav-btn {
-  border: 0;
-  border-radius: 0;
-  color: #fff;
-  transition: opacity .12s ease, text-shadow .12s ease;
-}
-
-.modal-nav-btn:hover:not(:disabled),
-.modal-nav-btn:focus-visible:not(:disabled) {
-  background: transparent;
-  text-shadow: 0 1px 5px #000, 0 0 9px #fff;
-}
-
-/* Säilytetään maiseman nykyinen koko; hyödynnetään vapaat reunukset. */
-.scene-modal-box {
-  --scene-width: min(1200px, 94vw, calc((100dvh - 32px) * var(--scene-ratio)));
-  --scene-nav-offset: clamp(-44px, calc((52px - (100vw - var(--scene-width)) / 2) * 100), 8px);
-  width: var(--scene-width);
-}
-
+/* Maisemamodaalin nuolet. */
 .scene-modal-box .modal-nav-prev {
   left: var(--scene-nav-offset);
 }
 
 .scene-modal-box .modal-nav-next {
   right: var(--scene-nav-offset);
-}
-
-@media (orientation: portrait) {
-  .scene-modal-box {
-    --scene-width: min(640px, 94vw, calc((100dvh - 32px) * var(--scene-ratio)));
-  }
 }
 
 /* Pehmeä siirtymä aloituksesta päivän luukkuun. Tausta ristihäivytetään entiseen tapaan. */
@@ -1224,7 +1162,6 @@ body.christmas-theme {
   color: var(--text-muted);
 }
 
-
 .language-switch button {
   display: grid;
   place-items: center;
@@ -1256,10 +1193,6 @@ body.christmas-theme {
   z-index: 2;
 }
 
-
-
-
-
 /* Kapealla näytöllä brändi saa rivittyä, mutta ohjaimet eivät kutistu. */
 @media (max-width: 480px) {
   .top-bar {
@@ -1275,7 +1208,6 @@ body.christmas-theme {
     gap: 5px;
     padding: 4px 6px;
   }
-
 
   #brand-logo {
     width: 30px;
@@ -1306,7 +1238,6 @@ body.christmas-theme {
 
 /* Otsikko käyttää kuvan koko leveyttä; rasti kuuluu kortin reunaan. */
 
-
 .story-modal-close {
   position: absolute;
   top: 8px;
@@ -1331,7 +1262,6 @@ body.christmas-theme {
   border: 1px solid var(--gold);
   box-shadow: 0 0 14px rgba(var(--gold-rgb), 0.3);
 }
-
 
 /* V5.1.0: avattu kuva jää luukun sisään. Kortin kultainen kehys säilyy. */
 .card-preview {
@@ -1382,13 +1312,4 @@ body.christmas-theme {
 .christmas-theme .reset-dialog {
   --cyan: var(--available-cyan);
   --cyan-rgb: var(--available-cyan-rgb);
-}
-
-.welcome-start:focus-visible {
-    outline-offset: -2px;
-}
-
-.secondary-cta:focus-visible {
-    outline-color: var(--cyan) !important;
-    outline-offset: -2px;
 }

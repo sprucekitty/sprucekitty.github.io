@@ -22,6 +22,6 @@ Built with HTML5, CSS3, vanilla JavaScript and JSON. Hosted on GitHub Pages.
 
 The concept, UX/UI design and functional specifications were created by Sprucekittys, with AI-assisted software development and AI-generated illustrations.
 
-**Version:** 5.1.2
+**Version:** 5.1.5
 
 © 2026 Sprucekittys

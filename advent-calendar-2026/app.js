@@ -17,12 +17,9 @@
         bgKey: ''
     };
     let config, weeks, storageKey, sceneStorageKey, welcomeStorageKey, bonusNoticeKey, bonusViewedKey, timer;
-    let audioContext, soundEnabled = false, backgroundSequence = 0, backgroundTimer;
+    let soundEnabled = false, audioActivated = false, backgroundSequence = 0, backgroundTimer;
     let pendingOpening = null;
     let modalTransition = null;
-    let activeBell = null;
-    let soundSequence = 0;
-    const activeTones = new Set();
     const soundKey = 'koala_advent_sound';
     const languageKey = 'koala_advent_language';
     let language = 'fi';
@@ -33,12 +30,14 @@
             greeting: 'Tervetuloa Nörttikoalan maailmaan!',
             description: '24 päivää teknologiaa, joulun taikaa ja pieniä seikkailuja cyberpunk-maailmassa.',
             start: 'Astu jouluun', menu: 'Valikko', mainMenu: 'Päävalikko',
-            sound: 'Ääniefektit', on: 'päällä', off: 'pois', reset: 'Nollaa testihistoria',
+            sound: 'Äänet', on: 'päällä', off: 'pois', reset: 'Nollaa testihistoria',
             resetDone: 'Testihistoria nollattu.', test: 'Testitila',
+            historyTitle: 'Avaushistoria', historyDescription: 'Haluatko kokea joulukalenterin uudelleen alusta?',
+            resetHistory: 'Nollaa avaushistoria', resetTitle: 'Aloitetaanko alusta?',
+            resetDescription: 'Kaikki avaamasi luukut ja maisemat sulkeutuvat. Haluatko varmasti aloittaa uudelleen?',
+            cancelReset: 'Peruuta', confirmReset: 'Aloita alusta',
+            styleDescription: 'Joulukalenterin visuaalinen maailma yhdistää cyberpunkin neonvalot ja futuristisen teknologian Studio Ghiblin elokuvista inspiroituneeseen lämpimään, satumaiseen tunnelmaan. Teknologia, luonto ja joulun taika kohtaavat Nörttikoalan maailmassa.',
             bonusSurprise: 'Salainen jouluyllätys!', invitation: 'Salainen jouluyllätys on avattu! Avaa bonus ✦',
-            audioCredits: 'Äänitehosteet', source: 'Lähde: Freesound',
-            audioName: 'Kulkuset, rytmikäs kilinä (2003) – Yle Arkisto.',
-            audioChanges: 'Kulkusten taustaäänenä käytetään alkuperäistä äänitettä. Lyhyitä ääniefektejä varten äänitettä on lyhennetty, äänenvoimakkuutta säädetty, lisätty häivytykset ja pakattu uudelleen MP3-muotoon.',
             close: 'Sulje', previousDoor: 'Edellinen luukku', nextDoor: 'Seuraava luukku',
             previousScene: 'Edellinen maisema', nextScene: 'Seuraava maisema',
             landscape: 'Adventtimaisema', bonusLandscape: 'Bonusmaisema', extraLandscape: 'Bonusmaisema 2', advent: 'adventti',
@@ -53,12 +52,14 @@
             greeting: 'Welcome to Nerdy Koala’s world!',
             description: '24 days of technology, Christmas magic and little adventures in a cyberpunk world.',
             start: 'Step into Christmas', menu: 'Menu', mainMenu: 'Main menu',
-            sound: 'Sound effects', on: 'on', off: 'off', reset: 'Reset test history',
+            sound: 'Sound', on: 'on', off: 'off', reset: 'Reset test history',
             resetDone: 'Test history reset.', test: 'Test mode',
+            historyTitle: 'Opening history', historyDescription: 'Would you like to experience the Advent Calendar from the beginning again?',
+            resetHistory: 'Reset opening history', resetTitle: 'Start again?',
+            resetDescription: 'All the doors and landscapes you have opened will close again. Are you sure you want to start over?',
+            cancelReset: 'Cancel', confirmReset: 'Start over',
+            styleDescription: 'The calendar’s visual world combines cyberpunk neon lights and futuristic technology with the warm, enchanting atmosphere inspired by Studio Ghibli films. Technology, nature and Christmas magic meet in Nerdy Koala’s world.',
             bonusSurprise: 'A secret Christmas surprise!', invitation: 'The secret Christmas surprise is unlocked! Open bonus ✦',
-            audioCredits: 'Sound effects', source: 'Source: Freesound',
-            audioName: 'Kulkuset, rytmikäs kilinä (2003) – Yle Archives (rhythmic sleigh bells).',
-            audioChanges: 'The original recording is used as background sound. For short sound effects, it has been shortened, its volume adjusted, fades added and re-encoded as MP3.',
             close: 'Close', previousDoor: 'Previous door', nextDoor: 'Next door',
             previousScene: 'Previous landscape', nextScene: 'Next landscape',
             landscape: 'Advent landscape', bonusLandscape: 'Bonus landscape', extraLandscape: 'Bonus landscape 2', advent: 'Advent',
@@ -87,14 +88,16 @@
             '#welcomeName': t('welcomeName'), '.welcome-greeting': t('greeting'),
             '.welcome-description': t('description'), '#welcomeStartBtn': t('start'),
             '#resetTestBtn': t('reset'), '#bonusArea p': t('bonusSurprise'),
-            '#bonusInvitation': t('invitation'), '#audioCreditsTitle': t('audioCredits'),
-            '#audioSourceName': t('audioName'), '.audio-credits a:first-of-type': t('source'),
-            '#audioChanges': t('audioChanges')
+            '#bonusInvitation': t('invitation'), '#styleDescription': t('styleDescription'),
+            '#historyTitle': t('historyTitle'), '#historyDescription': t('historyDescription'),
+            '#resetHistoryBtn': t('resetHistory'), '#resetTitle': t('resetTitle'),
+            '#resetDescription': t('resetDescription'), '#cancelResetBtn': t('cancelReset'),
+            '#confirmResetBtn': t('confirmReset')
         };
         for (const [selector, value] of Object.entries(texts))
             document.querySelector(selector).textContent = value;
         const labels = {
-            brandHomeBtn: `${calendarTitle()} – ${t('stage')}`, soundToggleBtn: t('sound'),
+            brandHomeBtn: `${calendarTitle()} – ${t('stage')}`, soundToggleBtn: t('sound'), welcomeSoundToggleBtn: t('sound'),
             menuToggleBtn: t('menu'), navDrawer: t('mainMenu'), sceneModal: t('landscape'),
             doorModalCloseBtn: t('close'), bonusModalCloseBtn: t('close'), sceneModalCloseBtn: t('close'),
             doorPrevBtn: t('previousDoor'), doorNextBtn: t('nextDoor'),
@@ -179,8 +182,6 @@
         if (c.calendarOrder != null && (!Array.isArray(c.calendarOrder) || c.calendarOrder.length !== 24 ||
             new Set(c.calendarOrder).size !== 24 || !c.calendarOrder.every(n => Number.isInteger(n) && n >= 1 && n <= 24)))
             throw Error('calendarOrder: käytä jokaista luukun numeroa 1–24 täsmälleen kerran.');
-        if (c.audio?.ambient != null && (typeof c.audio.ambient !== 'string' || !c.audio.ambient))
-            throw Error('Virheellinen taustaäänen polku.');
         if (!Array.isArray(c.adventWeeks) || c.adventWeeks.length !== 4 || !c.adventWeeks.every((w, i) => w.week === i + 1 && typeof w.desktopImage === 'string' && typeof w.mobileImage === 'string' && (w.snow === undefined || typeof w.snow === 'boolean')))
             throw Error('Konfiguraatiossa on oltava neljä adventtimaisemaa.');
         if (c.bonus != null && (!['image', 'video'].includes(c.bonus.type) || !['title', 'text', 'src'].every(key => typeof c.bonus[key] === 'string')))
@@ -189,8 +190,6 @@
             if (scene != null && (!['desktopImage', 'mobileImage'].every(key => typeof scene[key] === 'string') || typeof scene.snow !== 'boolean'))
                 throw Error('Virheellinen bonusmaiseman konfiguraatio.');
         }
-        if (c.audio != null && (!['open', 'christmas', 'bonus'].every(key => typeof c.audio[key] === 'string' && c.audio[key])))
-            throw Error('Virheellinen äänitehosteiden konfiguraatio.');
         if (!Array.isArray(c.info) || !c.info.every(t => typeof t === 'string'))
             throw Error('Tietoa-tekstin tulee olla merkkijonotaulukko.');
     }
@@ -243,11 +242,11 @@
     function updateViewVisibility() {
         views.forEach(v => $('view-' + v).hidden = v !== state.view);
         $('topBar').hidden = state.view === 'welcome';
+        $('appFooter').hidden = state.view === 'welcome';
         document.body.classList.toggle('welcome-active', state.view === 'welcome');
     }
-    function resetTestHistory() {
-        if (!config.testDate || state.modal)
-            return;
+    function clearOpeningHistory() {
+        if (state.modal) return;
         cancelOpening();
         state.opened.clear();
         state.viewedScenes.clear();
@@ -264,13 +263,25 @@
         renderCards();
         renderBackground();
         setMenu(false, true);
+    }
+    function resetTestHistory() {
+        if (!config.testDate || state.modal) return;
+        clearOpeningHistory();
         $('testFeedback').textContent = t('resetDone');
+    }
+    function resetOpeningHistory() {
+        $('resetDialog').close();
+        clearOpeningHistory();
+        switchView('welcome');
+        window.scrollTo(0, 0);
+        $('welcomeStartBtn').focus({ preventScroll: true });
     }
     // Äänet ladataan tai luodaan vasta käyttäjän toiminnasta. Asetus säilyy vuosien välillä.
     function updateSoundButton() {
-        const button = $('soundToggleBtn');
-        button.setAttribute('aria-pressed', String(soundEnabled));
-        button.title = `${t('sound')}: ${t(soundEnabled ? 'on' : 'off')}`;
+        for (const button of document.querySelectorAll('.sound-toggle')) {
+            button.setAttribute('aria-pressed', String(soundEnabled));
+            button.title = `${t('sound')}: ${t(soundEnabled ? 'on' : 'off')}`;
+        }
     }
     function loadSound() {
         try {
@@ -279,102 +290,30 @@
         catch { /* Optional storage. */ }
         updateSoundButton();
     }
+    function activateAudio() {
+        if (!soundEnabled || (audioActivated && window.XmasAudio.running)) return;
+        audioActivated = window.XmasAudio.setEnabled(true);
+    }
     function toggleSound() {
         soundEnabled = !soundEnabled;
-        try {
-            localStorage.setItem(soundKey, soundEnabled ? 'on' : 'off');
-        }
-        catch { /* Optional storage. */ }
+        audioActivated = window.XmasAudio.setEnabled(soundEnabled);
+        if (soundEnabled && !audioActivated) soundEnabled = false;
+        try { localStorage.setItem(soundKey, soundEnabled ? 'on' : 'off'); } catch { /* Optional storage. */ }
         updateSoundButton();
-        if (soundEnabled)
-            playSound('open');
-        else
-            stopSounds();
+        if (soundEnabled) window.XmasAudio.play('toggle');
     }
     function stopSounds() {
-        soundSequence++;
-        if (activeBell) {
-            activeBell.pause();
-            activeBell = null;
-        }
-        for (const oscillator of activeTones) {
-            try { oscillator.stop(); }
-            catch { /* Ääni on voinut jo päättyä. */ }
-        }
-        activeTones.clear();
+        window.XmasAudio.clearEffects();
     }
-    // Koko kulkusäänite jatkuu saman modaalin selaamisen ajan. Videoilla ei ole taustaääntä.
     function syncModalSound(kind, n) {
+        activateAudio();
         const item = kind === 'door' ? config.doors[n - 1] : kind === 'bonus' ? config.bonus : null;
-        if (item?.type === 'video') {
-            stopSounds();
-            return;
-        }
-        if (!soundEnabled || activeBell?.loop) return;
-        playSound(kind === 'bonus' ? 'bonus' : kind === 'door' && n === 24 ? 'christmas' : 'open', true);
-    }
-    async function playSound(kind, continuous = false) {
-        if (!soundEnabled)
-            return;
-        stopSounds();
-        const sequence = soundSequence;
-        const path = (continuous && config.audio?.ambient) || config.audio?.[kind] || config.audio?.open;
-        if (path) {
-            // play() kutsutaan suoraan klikkauksen yhteydessä myös iOS:llä.
-            const bell = new window.Audio(path);
-            bell.loop = continuous && Boolean(config.audio?.ambient);
-            activeBell = bell;
-            bell.addEventListener('ended', () => {
-                if (activeBell === bell) activeBell = null;
-            }, { once: true });
-            try {
-                await bell.play();
-                return;
-            }
-            catch {
-                if (activeBell === bell) activeBell = null;
-                // Jos tiedosto puuttuu, kokeile alkuperäistä synteettistä ääntä.
-                if (!soundEnabled || sequence !== soundSequence) return;
-            }
-        }
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContext)
-            return;
-        const sounds = {
-            open: [[523.25, 0, .22], [783.99, .09, .24], [1046.5, .19, .32]],
-            reopen: [[659.25, 0, .13], [880, .07, .16]],
-            step: [[440, 0, .09]],
-            christmas: [[523.25, 0, .26], [659.25, .12, .26], [783.99, .24, .26], [1046.5, .36, .44]],
-            bonus: [[392, 0, .24], [523.25, .12, .25], [659.25, .24, .25], [783.99, .36, .36], [1046.5, .48, .5]]
-        };
-        try {
-            audioContext ||= new AudioContext();
-            if (audioContext.state !== 'running')
-                await audioContext.resume();
-            if (!soundEnabled || sequence !== soundSequence || audioContext.state !== 'running')
-                return;
-            const start = audioContext.currentTime + .015;
-            for (const [frequency, delay, duration] of sounds[kind] || sounds.step) {
-                const oscillator = audioContext.createOscillator();
-                const gain = audioContext.createGain();
-                const t = start + delay;
-                oscillator.type = 'sine';
-                oscillator.frequency.value = frequency;
-                gain.gain.setValueAtTime(.0001, t);
-                gain.gain.exponentialRampToValueAtTime(.075, t + .018);
-                gain.gain.exponentialRampToValueAtTime(.0001, t + duration);
-                oscillator.connect(gain).connect(audioContext.destination);
-                activeTones.add(oscillator);
-                oscillator.start(t);
-                oscillator.stop(t + duration + .01);
-                oscillator.onended = () => {
-                    activeTones.delete(oscillator);
-                    oscillator.disconnect();
-                    gain.disconnect();
-                };
-            }
-        }
-        catch { /* Audio is optional; the calendar remains usable. */ }
+        const video = item?.type === 'video';
+        window.XmasAudio.setVideo(video);
+        if (video) return;
+        const seen = kind === 'bonus' ? state.bonusViewed : (kind === 'scene' ? state.viewedScenes : state.opened).has(n);
+        window.XmasAudio.clearEffects();
+        window.XmasAudio.play(kind === 'bonus' && !seen ? 'secret' : seen ? 'view' : 'open');
     }
     // Lumisade ei vastaanota osoitintapahtumia eikä lataa kuvatiedostoja.
     function createSnow(container, count) {
@@ -647,6 +586,7 @@
         pendingOpening = null;
         cleanupMotion(job);
         stopSounds();
+        window.XmasAudio.setVideo(false);
     }
     function finishModalMotion() {
         if (!modalTransition) return;
@@ -920,6 +860,7 @@
         $('appMain').inert = false;
         document.body.classList.remove('modal-open');
         state.modal = null;
+        window.XmasAudio.setVideo(false);
         state.selected = null;
         renderBackground();
         if (state.opener?.isConnected && !state.opener.disabled)
@@ -975,11 +916,24 @@
             renderMedia($('sceneMediaContent'), landscapeOptions(sceneByNumber(state.selected)));
     }
     function bindEvents() {
+        const restoreAudio = e => {
+            if (!e.target.closest?.('.sound-toggle')) activateAudio();
+        };
+        window.addEventListener('pointerdown', restoreAudio, true);
+        window.addEventListener('keydown', restoreAudio, true);
         $('welcomeStartBtn').addEventListener('click', enterCalendar);
+        $('appMain').addEventListener('pointerover', e => {
+            const b = e.target.closest('button[data-kind]');
+            if (e.pointerType === 'mouse' && b && !b.disabled && !b.contains(e.relatedTarget)) window.XmasAudio.play('tick');
+        });
         for (const button of document.querySelectorAll('[data-language]'))
-            button.addEventListener('click', () => changeLanguage(button.dataset.language));
-        $('soundToggleBtn').addEventListener('click', toggleSound);
+            button.addEventListener('click', () => { changeLanguage(button.dataset.language); window.XmasAudio.play('toggle'); });
+        for (const button of document.querySelectorAll('.sound-toggle'))
+            button.addEventListener('click', toggleSound);
         $('resetTestBtn').addEventListener('click', resetTestHistory);
+        $('resetHistoryBtn').addEventListener('click', () => $('resetDialog').showModal());
+        $('cancelResetBtn').addEventListener('click', () => $('resetDialog').close());
+        $('confirmResetBtn').addEventListener('click', resetOpeningHistory);
         $('bonusInvitation').addEventListener('click', () => { if (!modalTransition) showModal('bonus', null); });
         $('brandHomeBtn').addEventListener('click', () => switchView('stage'));
         $('menuToggleBtn').addEventListener('click', () => setMenu($('navDrawer').hidden));
@@ -1054,7 +1008,8 @@
         };
         window.addEventListener('focus', wake);
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) wake();
+            if (document.hidden) window.XmasAudio.suspend();
+            else { window.XmasAudio.resume(); wake(); }
         });
     }
     async function init() {

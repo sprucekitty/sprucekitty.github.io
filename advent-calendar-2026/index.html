@@ -42,7 +42,7 @@
         <span aria-hidden="true">/</span>
         <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
       </div>
-      <button type="button" class="menu-toggle sound-toggle" id="soundToggleBtn" aria-label="Ääniefektit" aria-pressed="false" title="Ääniefektit: pois">
+      <button type="button" class="menu-toggle sound-toggle" id="soundToggleBtn" aria-label="Äänet" aria-pressed="false" title="Äänet: pois">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M3 9h4l5-4v14l-5-4H3z" />
           <path class="sound-on-icon" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />
@@ -70,12 +70,19 @@
     <p id="appError" class="app-error" role="alert" hidden></p>
     <!-- Vain ensimmäisen vierailun tervetulonäkymä -->
     <section id="view-welcome" class="view-welcome" aria-labelledby="welcomeTitle" hidden>
-      <div class="welcome-language">
-      <div class="language-switch" role="group" aria-label="Kieli / Language">
-        <button type="button" data-language="fi" lang="fi" aria-label="Suomi" aria-pressed="true">FI</button>
-        <span aria-hidden="true">/</span>
-        <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
-      </div>
+      <div class="welcome-language header-actions">
+        <div class="language-switch" role="group" aria-label="Kieli / Language">
+          <button type="button" data-language="fi" lang="fi" aria-label="Suomi" aria-pressed="true">FI</button>
+          <span aria-hidden="true">/</span>
+          <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" class="menu-toggle sound-toggle" id="welcomeSoundToggleBtn" aria-label="Äänet" aria-pressed="false" title="Äänet: pois">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3z" />
+            <path class="sound-on-icon" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />
+            <path class="sound-off-icon" d="m16 9 6 6m0-6-6 6" />
+          </svg>
+        </button>
       </div>
       <div class="welcome-content">
         <img class="welcome-logo" src="assets/brand/koala-logo.png" alt="" />
@@ -114,18 +121,28 @@
       <h1 class="section-heading">Tietoa</h1>
       <div class="info-card" id="infoContent">
         <div id="infoText"></div>
-        <section class="audio-credits" aria-labelledby="audioCreditsTitle">
-          <h2 id="audioCreditsTitle">Äänitehosteet</h2>
-          <p><span id="audioSourceName">Kulkuset, rytmikäs kilinä (2003) – Yle Arkisto.</span><br />
-            <a href="https://freesound.org/people/YleArkisto/sounds/370787/" target="_blank" rel="noopener noreferrer">Lähde: Freesound</a> ·
-            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.
-          </p>
-          <p id="audioChanges">Kulkusten taustaäänenä käytetään alkuperäistä äänitettä. Lyhyitä ääniefektejä varten äänitettä on lyhennetty, äänenvoimakkuutta säädetty, lisätty häivytykset ja pakattu uudelleen MP3-muotoon.</p>
+        <section class="style-description" aria-labelledby="styleTitle">
+          <h2 id="styleTitle">Cozy Cyberpunk × Studio Ghibli</h2>
+          <p id="styleDescription"></p>
         </section>
-        <p class="creator-credit">Sprucekittys @ 2026</p>
+        <section class="history-settings" aria-labelledby="historyTitle">
+          <h2 id="historyTitle">Avaushistoria</h2>
+          <p id="historyDescription">Haluatko kokea joulukalenterin uudelleen alusta?</p>
+          <button type="button" class="welcome-start" id="resetHistoryBtn">Nollaa avaushistoria</button>
+        </section>
       </div>
     </section>
+    <footer class="app-footer" id="appFooter" hidden>© Sprucekittys 2026</footer>
   </main>
+
+  <dialog class="reset-dialog" id="resetDialog" aria-labelledby="resetTitle" aria-describedby="resetDescription">
+    <h2 id="resetTitle">Aloitetaanko alusta?</h2>
+    <p id="resetDescription">Kaikki avaamasi luukut ja maisemat sulkeutuvat. Haluatko varmasti aloittaa uudelleen?</p>
+    <div class="reset-actions">
+      <button type="button" class="secondary-cta" id="cancelResetBtn" autofocus>Peruuta</button>
+      <button type="button" class="welcome-start" id="confirmResetBtn">Aloita alusta</button>
+    </div>
+  </dialog>
 
   <!-- Luukkumodaali -->
   <div class="modal-overlay" id="doorModal" role="dialog" aria-modal="true" aria-labelledby="modalDayTitle" hidden>
@@ -177,6 +194,7 @@
     </div>
   </div>
 
+  <script src="audio.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>

@@ -28,12 +28,6 @@
     7,
     15
   ],
-  "audio": {
-    "open": "assets/audio/sleigh-bells.mp3",
-    "christmas": "assets/audio/christmas-eve.mp3",
-    "bonus": "assets/audio/bonus.mp3",
-    "ambient": "assets/audio/sleigh-bells-full.mp3"
-  },
   "info": [
     "Nörttikoalan Joulukalenteri tuo 24 kyberpunk-henkistä jouluyllätystä joulukuun jokaiselle päivälle.",
     "Uusi luukku avautuu joka päivä 1.–24. joulukuuta. Avattujen luukkujen kuvat jäävät näkyviin kultaisissa kehyksissä. Avaushistoria säilyy selaimessasi, ja voit avata kuvat uudelleen Kalenteri-näkymässä.",

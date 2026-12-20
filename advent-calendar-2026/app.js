@@ -8,7 +8,8 @@
         opened: new Set(),
         viewedScenes: new Set(),
         bonusViewed: false,
-        bonusNoticeSeen: false,
+        bonusOpened: new Set(),
+        bonusIndex: 0,
         modal: null,
         selected: null,
         opener: null,
@@ -16,12 +17,13 @@
         portrait: orientation.matches,
         bgKey: ''
     };
-    let config, weeks, storageKey, sceneStorageKey, welcomeStorageKey, bonusNoticeKey, bonusViewedKey, timer;
+    let config, weeks, storageKey, sceneStorageKey, welcomeStorageKey, bonusOpenedKey, bonusViewedKey, timer;
     let soundEnabled = false, audioActivated = false, backgroundSequence = 0, backgroundTimer;
     let pendingOpening = null;
     let modalTransition = null;
     const soundKey = 'koala_advent_sound';
     const languageKey = 'koala_advent_language';
+    const appVersion = '5.1.10';
     let language = 'fi';
     const ui = {
         fi: {
@@ -36,11 +38,11 @@
             resetHistory: 'Nollaa avaushistoria', resetTitle: 'Aloitetaanko alusta?',
             resetDescription: 'Kaikki avaamasi luukut ja maisemat sulkeutuvat. Haluatko varmasti aloittaa uudelleen?',
             cancelReset: 'Peruuta', confirmReset: 'Aloita alusta',
-            styleDescription: 'Joulukalenterin visuaalinen maailma yhdistää cyberpunkin neonvalot ja futuristisen teknologian Studio Ghiblin elokuvista inspiroituneeseen lämpimään, satumaiseen tunnelmaan. Teknologia, luonto ja joulun taika kohtaavat Nörttikoalan maailmassa.',
-            bonusSurprise: 'Salainen jouluyllätys!', invitation: 'Salainen jouluyllätys on avattu! Avaa bonus ✦',
+            christmasEve: 'Jouluaatto', christmasCard: ['JOULU-', 'AATTO'], bonusSurprise: 'Nörttikoalan joulu', bonusCTA: 'Avaa jouluyllätys',
+            previousPicture: 'Edellinen kuva', nextPicture: 'Seuraava kuva', pictureSeries: 'Nörttikoalan joulun kuvasarja', pictureNumber: (n, total) => `Kuva ${n} / ${total}`,
             close: 'Sulje', previousDoor: 'Edellinen luukku', nextDoor: 'Seuraava luukku',
             previousScene: 'Edellinen maisema', nextScene: 'Seuraava maisema',
-            landscape: 'Adventtimaisema', bonusLandscape: 'Bonusmaisema', extraLandscape: 'Bonusmaisema 2', advent: 'adventti',
+            landscape: 'Adventtimaisema', bonusLandscape: 'Jouluaaton maisema',
             door: 'Luukku', locked: 'lukittu', opened: 'avattu', available: 'avattavissa', today: 'tänään',
             missing: 'Kuva ei ole saatavilla.', error: 'Kalenterin asetuksia ei voitu ladata.',
             date: n => `${n}. joulukuuta`, adventLabel: n => `${n}. adventti`,
@@ -58,11 +60,11 @@
             resetHistory: 'Reset opening history', resetTitle: 'Start again?',
             resetDescription: 'All the doors and landscapes you have opened will close again. Are you sure you want to start over?',
             cancelReset: 'Cancel', confirmReset: 'Start over',
-            styleDescription: 'The calendar’s visual world combines cyberpunk neon lights and futuristic technology with the warm, enchanting atmosphere inspired by Studio Ghibli films. Technology, nature and Christmas magic meet in Nerdy Koala’s world.',
-            bonusSurprise: 'A secret Christmas surprise!', invitation: 'The secret Christmas surprise is unlocked! Open bonus ✦',
+            christmasEve: 'Christmas Eve', christmasCard: ['CHRISTMAS', 'EVE'], bonusSurprise: 'Nerdy Koala’s Christmas', bonusCTA: 'Open Christmas surprise',
+            previousPicture: 'Previous picture', nextPicture: 'Next picture', pictureSeries: 'Nerdy Koala’s Christmas picture series', pictureNumber: (n, total) => `Picture ${n} of ${total}`,
             close: 'Close', previousDoor: 'Previous door', nextDoor: 'Next door',
             previousScene: 'Previous landscape', nextScene: 'Next landscape',
-            landscape: 'Advent landscape', bonusLandscape: 'Bonus landscape', extraLandscape: 'Bonus landscape 2', advent: 'Advent',
+            landscape: 'Advent landscape', bonusLandscape: 'Christmas Eve landscape',
             door: 'Door', locked: 'locked', opened: 'opened', available: 'available', today: 'today',
             missing: 'Image unavailable.', error: 'Unable to load the calendar settings.',
             date: n => `${n} December`, adventLabel: n => `Advent ${n}`,
@@ -87,21 +89,21 @@
             '.brand-title-desktop': calendarTitle(), '.brand-title-mobile': `${t('mobile')} ${config.year}`,
             '#welcomeName': t('welcomeName'), '.welcome-greeting': t('greeting'),
             '.welcome-description': t('description'), '#welcomeStartBtn': t('start'),
-            '#resetTestBtn': t('reset'), '#bonusArea p': t('bonusSurprise'),
-            '#bonusInvitation': t('invitation'), '#styleDescription': t('styleDescription'),
+            '#resetTestBtn': t('reset'),
             '#historyTitle': t('historyTitle'), '#historyDescription': t('historyDescription'),
             '#resetHistoryBtn': t('resetHistory'), '#resetTitle': t('resetTitle'),
             '#resetDescription': t('resetDescription'), '#cancelResetBtn': t('cancelReset'),
-            '#confirmResetBtn': t('confirmReset')
+            '#confirmResetBtn': t('confirmReset'), '#bonusCta': t('bonusCTA'), '#footerProduct': `${t('welcomeName')} · v${appVersion}`
         };
         for (const [selector, value] of Object.entries(texts))
             document.querySelector(selector).textContent = value;
         const labels = {
             brandHomeBtn: `${calendarTitle()} – ${t('stage')}`, soundToggleBtn: t('sound'), welcomeSoundToggleBtn: t('sound'),
             menuToggleBtn: t('menu'), navDrawer: t('mainMenu'), sceneModal: t('landscape'),
-            doorModalCloseBtn: t('close'), bonusModalCloseBtn: t('close'), sceneModalCloseBtn: t('close'),
+            doorModalCloseBtn: t('close'), sceneModalCloseBtn: t('close'), bonusArea: t('bonusSurprise'),
             doorPrevBtn: t('previousDoor'), doorNextBtn: t('nextDoor'),
-            scenePrevBtn: t('previousScene'), sceneNextBtn: t('nextScene')
+            scenePrevBtn: t('previousScene'), sceneNextBtn: t('nextScene'),
+            bonusPager: t('pictureSeries'), bonusPrevBtn: t('previousPicture'), bonusNextBtn: t('nextPicture')
         };
         for (const [id, label] of Object.entries(labels)) $(id).setAttribute('aria-label', label);
         for (const view of ['stage', 'grid', 'scenes', 'info']) {
@@ -152,18 +154,18 @@
     const availableDoors = () => config.doors.filter(d => isDoorUnlocked(d.day)).map(d => d.day);
     const sceneByNumber = n => {
         if (n <= 4) return weeks[n - 1];
-        const scene = n === 5 ? config.bonus?.scenery : n === 6 ? config.bonus?.extraScene : null;
+        const scene = n === 5 ? config.bonus?.scenery : null;
         return scene ? { ...scene, week: n } : null;
     };
     const visibleBonusScenes = () => bonusAvailable() && state.bonusViewed
-        ? [5, 6].filter(n => sceneByNumber(n)) : [];
+        ? [5].filter(n => sceneByNumber(n)) : [];
     const availableWeeks = () => [
         ...weeks.filter(w => today() >= w.from).map(w => w.week),
         ...visibleBonusScenes()
     ];
+    const bonusItems = () => config.bonus?.items ?? [];
     const currentDay = () => Math.max(1, availableDoors().length);
-    const bonusAvailable = () => Boolean(config.bonus) && availableDoors().length === 24 &&
-        config.doors.every(door => state.opened.has(door.day));
+    const bonusAvailable = () => Boolean(config.bonus) && isDoorUnlocked(24) && state.opened.has(24);
     // Julkaisu lukee konfiguraation JSON-tiedostosta.
     async function loadConfig() {
         const response = await fetch('./config.json', { cache: 'no-cache' });
@@ -184,9 +186,9 @@
             throw Error('calendarOrder: käytä jokaista luukun numeroa 1–24 täsmälleen kerran.');
         if (!Array.isArray(c.adventWeeks) || c.adventWeeks.length !== 4 || !c.adventWeeks.every((w, i) => w.week === i + 1 && typeof w.desktopImage === 'string' && typeof w.mobileImage === 'string' && (w.snow === undefined || typeof w.snow === 'boolean')))
             throw Error('Konfiguraatiossa on oltava neljä adventtimaisemaa.');
-        if (c.bonus != null && (!['image', 'video'].includes(c.bonus.type) || !['title', 'text', 'src'].every(key => typeof c.bonus[key] === 'string')))
+        if (c.bonus != null && (!(Array.isArray(c.bonus.items)) || !c.bonus.items.length || !c.bonus.items.every(item => item && item.type === 'image' && ['title', 'text', 'src', 'titleEn', 'textEn'].every(key => typeof item[key] === 'string'))))
             throw Error('Virheellinen bonusluukun konfiguraatio.');
-        for (const scene of [c.bonus?.scenery, c.bonus?.extraScene]) {
+        for (const scene of [c.bonus?.scenery]) {
             if (scene != null && (!['desktopImage', 'mobileImage'].every(key => typeof scene[key] === 'string') || typeof scene.snow !== 'boolean'))
                 throw Error('Virheellinen bonusmaiseman konfiguraatio.');
         }
@@ -251,12 +253,12 @@
         state.opened.clear();
         state.viewedScenes.clear();
         state.bonusViewed = false;
-        state.bonusNoticeSeen = false;
+        state.bonusOpened.clear();
         saveHistory(storageKey, state.opened);
         saveHistory(sceneStorageKey, state.viewedScenes);
         try {
             localStorage.removeItem(welcomeStorageKey);
-            localStorage.removeItem(bonusNoticeKey);
+            localStorage.removeItem(bonusOpenedKey);
             localStorage.removeItem(bonusViewedKey);
         }
         catch { /* Jatka ilman pysyvää tallennusta. */ }
@@ -303,17 +305,24 @@
         if (soundEnabled) window.XmasAudio.play('toggle');
     }
     function stopSounds() {
+        window.XmasAudio.setBonus(false);
         window.XmasAudio.clearEffects();
     }
     function syncModalSound(kind, n) {
         activateAudio();
-        const item = kind === 'door' ? config.doors[n - 1] : kind === 'bonus' ? config.bonus : null;
+        if (kind === 'bonus') {
+            window.XmasAudio.setVideo(false);
+            window.XmasAudio.setBonus(true);
+            return;
+        }
+        window.XmasAudio.setBonus(false);
+        const item = kind === 'door' ? config.doors[n - 1] : null;
         const video = item?.type === 'video';
         window.XmasAudio.setVideo(video);
         if (video) return;
-        const seen = kind === 'bonus' ? state.bonusViewed : (kind === 'scene' ? state.viewedScenes : state.opened).has(n);
+        const seen = (kind === 'scene' ? state.viewedScenes : state.opened).has(n);
         window.XmasAudio.clearEffects();
-        window.XmasAudio.play(kind === 'bonus' && !seen ? 'secret' : seen ? 'view' : 'open');
+        window.XmasAudio.play(seen ? 'view' : 'open');
     }
     // Lumisade ei vastaanota osoitintapahtumia eikä lataa kuvatiedostoja.
     function createSnow(container, count) {
@@ -343,14 +352,6 @@
     function renderTheme() {
         document.body.classList.toggle('christmas-theme', today() === dayDate(24));
     }
-    function renderBonus() {
-        const available = bonusAvailable();
-        $('bonusArea').hidden = !available;
-        const button = $('bonusCard');
-        button.classList.toggle('is-opened', available && state.bonusViewed);
-        button.setAttribute('aria-label', `BONUS, ${t(state.bonusViewed && available ? 'opened' : 'available')}`);
-        renderCardPreview(button, 'bonus', null, available && state.bonusViewed);
-    }
     // Shared UI decoration. No duplicated SVG IDs or external image requests.
     const pattern = `<svg class="door-pattern-bg" viewBox="0 0 200 200" fill="none" aria-hidden="true">
     <g stroke="currentColor" stroke-opacity=".32" stroke-width="1.8" stroke-linecap="round">
@@ -364,25 +365,26 @@
     </g></svg>`;
     const lock = `<span class="card-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.2"/></svg></span>`;
     function updateCard(button, kind, n, daily = false) {
-        const scene = kind === 'scene';
-        const unlocked = scene ? availableWeeks().includes(n) : isDoorUnlocked(n);
-        const opened = (scene ? state.viewedScenes : state.opened).has(n) && unlocked;
-        const isToday = !scene && today() === dayDate(n);
+        const scene = kind === 'scene', bonus = kind === 'bonus';
+        const unlocked = bonus ? bonusAvailable() : scene ? availableWeeks().includes(n) : isDoorUnlocked(n);
+        const opened = (bonus ? state.bonusOpened : scene ? state.viewedScenes : state.opened).has(n) && unlocked;
+        const isToday = !scene && !bonus && today() === dayDate(n);
         const advent = daily && weeks.find(w => w.from === today());
-        button.className = ['select-card', daily && 'daily-door-card', !unlocked && 'is-locked', unlocked && !opened && 'is-available', opened && 'is-opened', isToday && 'is-today'].filter(Boolean).join(' ');
+        button.className = ['select-card', bonus && 'bonus-card', scene && 'scene-card', daily && 'daily-door-card', !unlocked && 'is-locked', unlocked && !opened && 'is-available', opened && 'is-opened', isToday && 'is-today'].filter(Boolean).join(' ');
         button.disabled = !unlocked;
-        button.setAttribute('aria-label', `${scene ? (n >= 5 ? t(n === 5 ? 'bonusLandscape' : 'extraLandscape') : t('adventLabel')(n)) : t('door') + ' ' + n}, ${t(!unlocked ? 'locked' : opened ? 'opened' : 'available')}${isToday ? ', ' + t('today') : ''}`);
+        button.setAttribute('aria-label', `${bonus ? t('bonusSurprise') + ' – ' + t('christmasEve') : scene ? (n >= 5 ? t('bonusLandscape') : t('adventLabel')(n)) : t('door') + ' ' + n}, ${t(!unlocked ? 'locked' : opened ? 'opened' : 'available')}${isToday ? ', ' + t('today') : ''}`);
         if (isToday)
             button.setAttribute('aria-current', 'date');
         else
             button.removeAttribute('aria-current');
         const bonusScene = scene && n >= 5;
-        const number = bonusScene ? String(n - 4) : n;
-        const label = scene ? (bonusScene ? 'BONUS' : t('advent').toUpperCase()) : advent ? t('adventLabel')(advent.week).toUpperCase() : '';
+        const number = bonus ? t('christmasCard').map(line => `<span>${line}</span>`).join('') :
+            scene ? (bonusScene ? t('christmasEve').toUpperCase() : t('adventLabel')(n).toUpperCase()) : n;
+        const label = advent ? t('adventLabel')(advent.week).toUpperCase() : '';
         // Säilytä jo ladattu kuva, kun esimerkiksi toinen luukku avataan.
         const faceKey = JSON.stringify([number, label, scene, bonusScene, unlocked]);
         if (button.dataset.faceKey !== faceKey) {
-            button.innerHTML = `${pattern}<span aria-hidden="true" class="card-number ${scene && !bonusScene ? 'advent-number' : ''}">${number}</span>${label ? `<span class="card-label">${label}</span>` : ''}${!unlocked ? lock : ''}`;
+            button.innerHTML = `${pattern}<span aria-hidden="true" class="card-number">${number}</span>${label ? `<span class="card-label">${label}</span>` : ''}${!unlocked ? lock : ''}`;
             button.dataset.faceKey = faceKey;
         }
         // Päivän luukku säilyy numerokorttina myös katsomisen jälkeen.
@@ -421,15 +423,18 @@
         return b;
     }
     function renderCards() {
-        renderBonus();
+        const bonus = bonusAvailable();
+        $('bonusArea').hidden = !bonus;
         const day = currentDay();
+        const dailyNumber = day;
         let daily = $('dailyDoorBtn');
         if (!daily) {
-            daily = makeCard('door', day, true);
+            daily = makeCard('door', dailyNumber, true);
             $('view-stage').append(daily);
         }
-        daily.dataset.number = day;
-        updateCard(daily, 'door', day, true);
+        daily.dataset.kind = 'door';
+        daily.dataset.number = dailyNumber;
+        updateCard(daily, 'door', dailyNumber, true);
         let status = $('stageStatus');
         if (!status) {
             status = document.createElement('p');
@@ -440,7 +445,7 @@
         const waiting = today() < dayDate(1);
         status.hidden = !waiting && !config.testDate;
         status.textContent = [waiting ? t('waiting')(config.year) : '', config.testDate ? `${t('test')}: ${config.testDate}` : ''].filter(Boolean).join(' · ');
-        for (const [id, kind, list] of [['calendarGrid', 'door', config.calendarOrder ?? config.doors.map(d => d.day)], ['scenesGrid', 'scene', [...weeks.map(w => w.week), ...visibleBonusScenes()]]]) {
+        for (const [id, kind, list] of [['calendarGrid', 'door', config.calendarOrder ?? config.doors.map(d => d.day)], ['scenesGrid', 'scene', [...weeks.map(w => w.week), ...visibleBonusScenes()]], ['bonusArea', 'bonus', bonus ? [1] : []]]) {
             const grid = $(id);
             for (const button of [...grid.children]) {
                 if (!list.includes(Number(button.dataset.number)))
@@ -596,13 +601,13 @@
     }
     function previewOptions(kind, n) {
         if (kind === 'scene') return landscapeOptions(sceneByNumber(n), true);
-        const d = kind === 'bonus' ? config.bonus : config.doors[n - 1];
+        const d = kind === 'bonus' ? bonusItems()[0] : config.doors[n - 1];
         // Videon sijasta esikatselussa käytetään posteria, jos sellainen on. Vain modaali toistaa videota.
         return { src: d.type === 'video' ? d.poster : d.src, alt: '' };
     }
+    const modalPrefix = kind => kind === 'scene' ? 'scene' : 'door';
     function mediaFrame(kind) {
-        return kind === 'scene' ? $('sceneModalFrame') : kind === 'bonus' ? $('bonusMedia')
-            : $('doorMediaContent').parentElement;
+        return kind === 'scene' ? $('sceneModalFrame') : $('doorMediaContent').parentElement;
     }
     function morphFrames(from, to) {
         return [{ left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` },
@@ -611,14 +616,14 @@
     function openFromCard(button) {
         if (pendingOpening || modalTransition || state.modal || button.disabled) return;
         const kind = button.dataset.kind;
-        const n = kind === 'bonus' ? null : Number(button.dataset.number);
+        const n = Number(button.dataset.number);
         if (reducedMotion.matches || !Element.prototype.animate) {
             showModal(kind, n, button);
             return;
         }
         // Päivän luukku avataan aina saranoidulla kannella; ruudukossa vain ensimmäisellä kerralla.
         const useHinge = button.id === 'dailyDoorBtn' || (kind === 'bonus'
-            ? !state.bonusViewed : !(kind === 'scene' ? state.viewedScenes : state.opened).has(n));
+            ? !state.bonusOpened.has(n) : !(kind === 'scene' ? state.viewedScenes : state.opened).has(n));
         const rect = button.getBoundingClientRect();
         const layer = motionLayer(rect);
         const job = { button, layer, originalVisibility: button.style.visibility, animations: [], timer: null };
@@ -651,7 +656,7 @@
                 if (pendingOpening !== job) return;
                 pendingOpening = null;
                 // Oikea modaali mitoitetaan ennen siirtymää, mutta sen sisältö häivytetään esiin vasta lopussa.
-                const overlay = $(kind + 'Modal');
+                const overlay = $(modalPrefix(kind) + 'Modal');
                 job.overlay = overlay;
                 overlay.classList.add('is-morphing', 'has-morphed');
                 modalTransition = job;
@@ -715,106 +720,261 @@
             section.focus();
         }
     }
+    // Päivien välinen selaus on riippumaton jouluaaton kuvasarjasta.
+    function modalNeighbor(delta) {
+        const kind = state.modal, n = state.selected;
+        if (kind === 'scene') {
+            const list = availableWeeks(), next = list[list.indexOf(n) + delta];
+            return next ? {kind, n: next} : null;
+        }
+        if (kind === 'door' && n === 24 && delta === 1 && bonusAvailable() && state.bonusViewed)
+            return {kind: 'bonus', n: 1};
+        if (kind === 'bonus') return delta === -1 ? {kind: 'door', n: 24} : null;
+        const list = availableDoors();
+        const next = list[list.indexOf(n) + delta];
+        return next ? {kind, n: next} : null;
+    }
     function modalButtons() {
-        if (state.modal === 'bonus')
-            return;
-        const prefix = state.modal === 'door' ? 'door' : 'scene';
-        const list = prefix === 'door' ? availableDoors() : availableWeeks();
-        const i = list.indexOf(state.selected);
-        $(prefix + 'PrevBtn').disabled = i <= 0;
-        $(prefix + 'NextBtn').disabled = i < 0 || i >= list.length - 1;
+        const prefix = modalPrefix(state.modal);
+        $(prefix + 'PrevBtn').disabled = !modalNeighbor(-1);
+        $(prefix + 'NextBtn').disabled = !modalNeighbor(1);
+    }
+    // Kaikki luukut käyttävät samaa modaalia: vain nykyinen, saapuva ja poistuva sisältö ovat DOMissa.
+    let doorCurrent = null, doorPending = null, doorOutgoing = null, doorFadeTimer = null;
+    function removeDoorSlide(slide) {
+        if (!slide) return;
+        clearMedia(slide.picture);
+        for (const el of slide.elements) el.remove();
+    }
+    function finishDoorFade() {
+        clearTimeout(doorFadeTimer);
+        doorFadeTimer = null;
+        removeDoorSlide(doorOutgoing);
+        doorOutgoing = null;
+    }
+    function clearDoorSlides() {
+        finishDoorFade();
+        removeDoorSlide(doorPending);
+        removeDoorSlide(doorCurrent);
+        doorPending = doorCurrent = null;
+    }
+    // Kaikki luukkumodaalit varaavat saman tilan pisimmille teksteille.
+    // Ruudukon piilotetut tekstit mitoittuvat fontin, kielen ja näytön leveyden mukaan.
+    function clearDoorSizing() {
+        for (const id of ['modalDayBadge', 'modalDayTitle', 'modalStoryText'])
+            $(id).querySelectorAll('.door-size').forEach(el => el.remove());
+    }
+    function renderDoorSizing() {
+        clearDoorSizing();
+        const add = (host, tag, cls, text) => {
+            const el = document.createElement(tag);
+            el.className = 'door-size' + (cls ? ' ' + cls : '');
+            el.textContent = text;
+            el.setAttribute('aria-hidden', 'true');
+            $(host).append(el);
+        };
+        [t('date')(24), t('christmasEve')].forEach(text => add('modalDayBadge', 'span', 'modal-day-badge', text));
+        for (const item of [...config.doors, ...bonusItems()]) {
+            add('modalDayTitle', 'h2', 'modal-day-title', localized(item, 'title'));
+            add('modalStoryText', 'p', '', localized(item, 'text'));
+        }
+    }
+    function setBonusLayout(active) {
+        const pager = $('bonusPager');
+        if (!active && pager.contains(document.activeElement)) $('doorModalCloseBtn').focus({ preventScroll: true });
+        pager.hidden = !active;
+        $('bonusDots').replaceChildren();
+        if (!active) return;
+        bonusItems().forEach((_, i) => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'bonus-dot';
+            dot.dataset.picture = i;
+            dot.setAttribute('aria-label', t('pictureNumber')(i + 1, bonusItems().length));
+            $('bonusDots').append(dot);
+        });
+        updateBonusPager();
+    }
+    function updateBonusPager() {
+        const index = state.bonusIndex;
+        $('bonusPrevBtn').disabled = index === 0;
+        $('bonusNextBtn').disabled = index === bonusItems().length - 1;
+        const visibleIndex = doorCurrent?.kind === 'bonus' ? doorCurrent.index : index;
+        for (const dot of $('bonusDots').children) {
+            if (Number(dot.dataset.picture) === visibleIndex) dot.setAttribute('aria-current', 'true');
+            else dot.removeAttribute('aria-current');
+        }
+        if (document.activeElement?.disabled && $('bonusPager').contains(document.activeElement))
+            $('bonusDots').children[visibleIndex]?.focus({ preventScroll: true });
+    }
+    function selectBonusPicture(index) {
+        if (state.modal !== 'bonus' || modalTransition || !Number.isInteger(index) ||
+            index < 0 || index >= bonusItems().length || index === state.bonusIndex) return;
+        state.bonusIndex = index;
+        showDoorSlide(bonusItems()[index], 1, 'bonus', index);
+        updateBonusPager();
+    }
+    function showDoorSlide(d, n, kind, index = 0) {
+        finishDoorFade();
+        removeDoorSlide(doorPending);
+        doorPending = null;
+        if (doorCurrent?.number === n && doorCurrent.kind === kind && doorCurrent.index === index) return;
+        // Vanhasta videosta ei saa jäädä ääntä uuden sisällön alle.
+        for (const video of doorCurrent?.picture.querySelectorAll('video') || []) video.pause();
+        const make = (tag, cls, text) => {
+            const el = document.createElement(tag);
+            el.className = 'modal-slide' + (cls ? ' ' + cls : '');
+            el.textContent = text;
+            el.setAttribute('aria-hidden', 'true');
+            el.inert = true;
+            return el;
+        };
+        const badge = make('span', 'modal-day-badge', kind === 'bonus' ? t('christmasEve') : t('date')(n));
+        const title = make('h2', 'modal-day-title', localized(d, 'title'));
+        title.id = kind + 'Title-' + n + '-' + index;
+        const story = make('p', '', localized(d, 'text'));
+        const picture = make('div', '', '');
+        picture.id = kind + '-picture-' + n + '-' + index;
+        const slide = {kind, number: n, index, picture, elements: [badge, title, story, picture]};
+        const hosts = [$('modalDayBadge'), $('modalDayTitle'), $('modalStoryText')];
+        doorPending = slide;
+        $('doorMediaContent').append(picture);
+        const commit = () => {
+            if (doorPending !== slide || state.modal !== kind || state.selected !== n || (kind === 'bonus' && state.bonusIndex !== index)) return;
+            doorPending = null;
+            const previous = doorCurrent;
+            for (const [i, host] of hosts.entries()) host.append(slide.elements[i]);
+            const activate = (item, active) => {
+                for (const el of item.elements) {
+                    el.classList.toggle('is-current', active);
+                    el.setAttribute('aria-hidden', String(!active));
+                    el.inert = !active;
+                }
+            };
+            // Sama päivämäärä pysyy paikallaan kuvasarjan sisällä ilman häivytystä.
+            if (previous?.kind === 'bonus' && kind === 'bonus') {
+                previous.elements[0].remove();
+                badge.classList.add('bonus-static-date');
+            }
+            // Varmista, että selaimella on vanhan ja uuden kerroksen alkutyyli.
+            if (previous && !reducedMotion.matches) void picture.offsetWidth;
+            doorCurrent = slide;
+            $('doorModal').setAttribute('aria-labelledby', title.id);
+            activate(slide, true);
+            if (kind === 'bonus') updateBonusPager();
+            if (previous) {
+                activate(previous, false);
+                if (reducedMotion.matches) removeDoorSlide(previous);
+                else {
+                    doorOutgoing = previous;
+                    doorFadeTimer = setTimeout(finishDoorFade, 280);
+                }
+            }
+        };
+        renderMedia(picture, {
+            src: d.src, type: d.type, alt: d.type === 'video' ? localized(d, 'title') : localized(d, 'alt') || '',
+        }, (loaded = true) => {
+            commit();
+            if (kind === 'bonus' && loaded && state.modal === kind && state.selected === n && doorCurrent === slide && !state.bonusViewed) {
+                state.bonusViewed = true;
+                saveFlag(bonusViewedKey);
+                renderCards();
+            }
+        });
+        // Ensimmäinen avaus ja videot säilyttävät nykyisen lataus- ja toistokäytöksen.
+        if (!doorCurrent || d.type === 'video' || reducedMotion.matches) commit();
+    }
+    function updateBonusCTA() {
+        const cta = $('bonusCta');
+        const visible = state.modal === 'door' && state.selected === 24 && bonusAvailable() && !state.bonusViewed;
+        if (!visible && document.activeElement === cta) $('doorModalCloseBtn').focus({ preventScroll: true });
+        cta.setAttribute('aria-hidden', String(!visible));
+        cta.inert = !visible;
+    }
+    function openBonusFromCTA() {
+        if (state.modal === 'door' && state.selected === 24 && bonusAvailable() && !state.bonusViewed && !modalTransition)
+            showModal('bonus', 1);
     }
     function clearModalContent(kind) {
-        if (kind === 'door') {
-            clearMedia($('doorMediaContent'));
-            $('bonusInvitation').hidden = true;
+        if (kind === 'scene') clearMedia($('sceneMediaContent'));
+        else {
+            clearDoorSlides();
+            clearDoorSizing();
+            setBonusLayout(false);
+            $('bonusCta').setAttribute('aria-hidden', 'true');
+            $('bonusCta').inert = true;
         }
-        else if (kind === 'scene')
-            clearMedia($('sceneMediaContent'));
-        else
-            clearMedia($('bonusMedia'));
     }
     function showModal(kind, n, opener, openingSoundPlayed = false) {
-        if (kind === 'bonus' ? !bonusAvailable() :
+        if (kind === 'bonus') n = n ?? 1;
+        if (kind === 'bonus' ? !bonusAvailable() || n !== 1 :
             !(kind === 'door' ? availableDoors() : availableWeeks()).includes(n))
             return;
         const previousKind = state.modal;
         const isNew = !previousKind;
         if (isNew)
             state.opener = opener || document.activeElement;
-        if (previousKind && previousKind !== kind) {
-            $(previousKind + 'Modal').hidden = true;
-            $(previousKind + 'Modal').classList.remove('has-morphed');
+        if (previousKind && modalPrefix(previousKind) !== modalPrefix(kind)) {
+            $(modalPrefix(previousKind) + 'Modal').hidden = true;
+            $(modalPrefix(previousKind) + 'Modal').classList.remove('has-morphed');
             clearModalContent(previousKind);
         }
         state.modal = kind;
         state.selected = n;
-        if (!openingSoundPlayed) syncModalSound(kind, n);
+        if (!openingSoundPlayed && !(kind === 'bonus' && previousKind === 'bonus')) syncModalSound(kind, n);
         renderBackground();
-        if (kind === 'door') {
-            const d = config.doors[n - 1];
-            const firstOpening = !state.opened.has(n);
-            $('modalDayBadge').textContent = t('date')(n);
-            $('modalDayTitle').textContent = localized(d, 'title');
-            $('modalStoryText').textContent = localized(d, 'text');
-            if (firstOpening) {
-                state.opened.add(n);
-                saveHistory(storageKey, state.opened);
-                renderCards();
-            }
-            // Bonuslinkki kuuluu vain jouluaaton luukkuun, avaamisjärjestyksestä riippumatta.
-            const showBonusInvitation = bonusAvailable() && n === 24 && !state.bonusNoticeSeen;
-            $('bonusInvitation').hidden = !showBonusInvitation;
-            if (showBonusInvitation) {
-                state.bonusNoticeSeen = true;
-                saveFlag(bonusNoticeKey);
-            }
-            renderMedia($('doorMediaContent'), {
-                src: d.src, type: d.type, alt: d.type === 'video' ? localized(d, 'title') : localized(d, 'alt') || ''
-            });
-        }
-        else if (kind === 'scene') {
+        if (kind === 'scene') {
             if (!state.viewedScenes.has(n)) {
                 state.viewedScenes.add(n);
                 saveHistory(sceneStorageKey, state.viewedScenes);
                 renderCards();
             }
             renderMedia($('sceneMediaContent'), landscapeOptions(sceneByNumber(n)));
-        }
-        else {
-            const bonus = config.bonus;
-            $('bonusTitle').textContent = localized(bonus, 'title');
-            $('bonusStory').textContent = localized(bonus, 'text');
-            renderMedia($('bonusMedia'), {
-                src: bonus.src, type: bonus.type, alt: bonus.type === 'video' ? localized(bonus, 'title') : localized(bonus, 'alt') || ''
-            }, (loaded) => {
-                if (!loaded || state.modal !== 'bonus') return;
-                state.bonusViewed = true;
-                saveFlag(bonusViewedKey);
+        } else {
+            const bonus = kind === 'bonus';
+            if (isNew || previousKind === 'scene') renderDoorSizing();
+            if (previousKind !== kind) {
+                state.bonusIndex = 0;
+                setBonusLayout(bonus);
+            }
+            const opened = bonus ? state.bonusOpened : state.opened;
+            const d = bonus ? bonusItems()[state.bonusIndex] : config.doors[n - 1];
+            if (!opened.has(n)) {
+                opened.add(n);
+                saveHistory(bonus ? bonusOpenedKey : storageKey, opened);
                 renderCards();
-            });
+            }
+            updateBonusCTA();
+            $('doorModal').querySelector('.modal-box').classList.toggle('bonus-modal-box', bonus);
+            showDoorSlide(d, n, kind, bonus ? state.bonusIndex : 0);
         }
         modalButtons();
-        $(kind + 'Modal').hidden = false;
+        $(modalPrefix(kind) + 'Modal').hidden = false;
         if (isNew) {
             setMenu(false);
             $('topBar').inert = true;
             $('appMain').inert = true;
             document.body.classList.add('modal-open');
         }
-        if (isNew || previousKind !== kind || document.activeElement?.disabled)
-            $(kind + 'ModalCloseBtn').focus();
+        if (isNew || modalPrefix(previousKind) !== modalPrefix(kind) || document.activeElement?.disabled)
+            $(modalPrefix(kind) + 'ModalCloseBtn').focus();
     }
     function closeModal(immediate = false) {
         if (!state.modal) return;
         stopSounds();
+        if (state.modal !== 'scene') {
+            if (doorPending && doorCurrent) { state.selected = doorCurrent.number; state.modal = doorCurrent.kind; state.bonusIndex = doorCurrent.index; }
+            finishDoorFade();
+            removeDoorSlide(doorPending);
+            doorPending = null;
+        }
         if (modalTransition?.closing) {
             if (!immediate) return;
             finishModalMotion();
         } else finishModalMotion();
         const kind = state.modal;
         const original = state.opener;
-        const sameCard = original?.dataset.kind === kind && (kind === 'bonus' || Number(original.dataset.number) === state.selected);
+        const sameCard = original?.dataset.kind === kind && Number(original.dataset.number) === state.selected;
         const target = sameCard ? original : document.querySelector(`#view-${state.view} button[data-kind="${kind}"][data-number="${state.selected}"]`);
         const rect = target?.getBoundingClientRect();
         if (!immediate && !reducedMotion.matches && Element.prototype.animate && rect?.width && rect.height &&
@@ -826,7 +986,7 @@
             preview.className = 'reveal-media';
             preview.id = 'closing-preview';
             layer.append(preview);
-            const media = frame.querySelector('img, svg, video');
+            const media = (kind === 'scene' ? frame : frame.querySelector('.is-current'))?.querySelector('img, svg, video');
             if (media?.tagName.toLowerCase() === 'video') {
                 try {
                     const canvas = document.createElement('canvas');
@@ -835,7 +995,7 @@
                     preview.append(canvas);
                 } catch { renderMedia(preview, { ...previewOptions(kind, state.selected), src: '' }); }
             } else if (media) preview.append(media.cloneNode(true));
-            const overlay = $(kind + 'Modal');
+            const overlay = $(modalPrefix(kind) + 'Modal');
             const job = { layer, overlay, button: target, originalVisibility: target.style.visibility,
                 closing: true, animations: [], timer: null };
             modalTransition = job;
@@ -853,8 +1013,8 @@
     function finalizeClose() {
         if (!state.modal) return;
         const kind = state.modal;
-        $(kind + 'Modal').hidden = true;
-        $(kind + 'Modal').classList.remove('has-morphed');
+        $(modalPrefix(kind) + 'Modal').hidden = true;
+        $(modalPrefix(kind) + 'Modal').classList.remove('has-morphed');
         clearModalContent(kind);
         $('topBar').inert = false;
         $('appMain').inert = false;
@@ -862,6 +1022,7 @@
         state.modal = null;
         window.XmasAudio.setVideo(false);
         state.selected = null;
+        state.bonusIndex = 0;
         renderBackground();
         if (state.opener?.isConnected && !state.opener.disabled)
             state.opener.focus();
@@ -870,12 +1031,10 @@
         state.opener = null;
     }
     function step(delta) {
-        if (!state.modal || modalTransition || state.modal === 'bonus')
+        if (!state.modal || modalTransition)
             return;
-        const list = state.modal === 'door' ? availableDoors() : availableWeeks();
-        const n = list[list.indexOf(state.selected) + delta];
-        if (n)
-            showModal(state.modal, n);
+        const next = modalNeighbor(delta);
+        if (next) showModal(next.kind, next.n);
     }
     function refreshDate() {
         const date = today();
@@ -889,8 +1048,10 @@
         renderTheme();
         renderCards();
         renderBackground();
-        if (state.modal)
+        if (state.modal) {
+            if (state.modal !== 'scene') updateBonusCTA();
             modalButtons();
+        }
     }
     function scheduleMidnight() {
         clearTimeout(timer);
@@ -916,10 +1077,19 @@
             renderMedia($('sceneMediaContent'), landscapeOptions(sceneByNumber(state.selected)));
     }
     function bindEvents() {
+        if ('ResizeObserver' in window) {
+            const footer = $('appFooter');
+            new ResizeObserver(() => {
+                const height = footer.getBoundingClientRect().height;
+                if (height > 0) document.documentElement.style.setProperty('--footer-space', `${height}px`);
+            }).observe(footer);
+        }
         const restoreAudio = e => {
             if (!e.target.closest?.('.sound-toggle')) activateAudio();
         };
-        window.addEventListener('pointerdown', restoreAudio, true);
+        window.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') restoreAudio(e); }, true);
+        window.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') restoreAudio(e); }, true);
+        window.addEventListener('click', restoreAudio, true);
         window.addEventListener('keydown', restoreAudio, true);
         $('welcomeStartBtn').addEventListener('click', enterCalendar);
         $('appMain').addEventListener('pointerover', e => {
@@ -931,10 +1101,15 @@
         for (const button of document.querySelectorAll('.sound-toggle'))
             button.addEventListener('click', toggleSound);
         $('resetTestBtn').addEventListener('click', resetTestHistory);
-        $('resetHistoryBtn').addEventListener('click', () => $('resetDialog').showModal());
+        $('resetHistoryBtn').addEventListener('click', () => {
+            $('resetHistoryBtn').focus({ preventScroll: true });
+            $('resetDialog').showModal();
+        });
         $('cancelResetBtn').addEventListener('click', () => $('resetDialog').close());
+        $('resetDialog').addEventListener('close', () => {
+            if (state.view === 'info') $('resetHistoryBtn').focus({ preventScroll: true });
+        });
         $('confirmResetBtn').addEventListener('click', resetOpeningHistory);
-        $('bonusInvitation').addEventListener('click', () => { if (!modalTransition) showModal('bonus', null); });
         $('brandHomeBtn').addEventListener('click', () => switchView('stage'));
         $('menuToggleBtn').addEventListener('click', () => setMenu($('navDrawer').hidden));
         $('navBackdrop').addEventListener('click', () => setMenu(false, true));
@@ -948,16 +1123,21 @@
                 openFromCard(b);
             }
         });
-        for (const kind of ['door', 'scene', 'bonus']) {
+        for (const kind of ['door', 'scene']) {
             $(kind + 'ModalCloseBtn').addEventListener('click', () => closeModal());
             $(kind + 'Modal').addEventListener('click', e => {
                 if (e.target === $(kind + 'Modal')) closeModal();
             });
-            if (kind !== 'bonus') {
-                $(kind + 'PrevBtn').addEventListener('click', () => step(-1));
-                $(kind + 'NextBtn').addEventListener('click', () => step(1));
-            }
+            $(kind + 'PrevBtn').addEventListener('click', () => step(-1));
+            $(kind + 'NextBtn').addEventListener('click', () => step(1));
         }
+        $('bonusCta').addEventListener('click', openBonusFromCTA);
+        $('bonusPrevBtn').addEventListener('click', () => selectBonusPicture(state.bonusIndex - 1));
+        $('bonusNextBtn').addEventListener('click', () => selectBonusPicture(state.bonusIndex + 1));
+        $('bonusDots').addEventListener('click', e => {
+            const dot = e.target.closest('button[data-picture]');
+            if (dot) selectBonusPicture(Number(dot.dataset.picture));
+        });
         document.addEventListener('keydown', e => {
             if (e.key === 'Escape') {
                 if (pendingOpening)
@@ -971,8 +1151,8 @@
             if (!state.modal)
                 return;
             if (e.key === 'Tab') {
-                const modal = $(state.modal + 'Modal');
-                const controls = [...modal.querySelectorAll('button:not(:disabled):not([hidden]), video[controls]')];
+                const modal = $(modalPrefix(state.modal) + 'Modal');
+                const controls = [...modal.querySelectorAll('button:not(:disabled):not([hidden]), .is-current video[controls]')].filter(el => !el.closest('[hidden], [inert]'));
                 if (!controls.length)
                     return;
                 if (e.shiftKey && (document.activeElement === controls[0] || !modal.contains(document.activeElement))) {
@@ -988,11 +1168,14 @@
                 return;
             if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
                 e.preventDefault();
-                step(e.key === 'ArrowLeft' ? -1 : 1);
+                const delta = e.key === 'ArrowLeft' ? -1 : 1;
+                if (state.modal === 'bonus' && e.target.closest?.('#bonusPager')) selectBonusPicture(state.bonusIndex + delta);
+                else step(delta);
             }
         });
         reducedMotion.addEventListener?.('change', () => {
             if (!reducedMotion.matches) return;
+            finishDoorFade();
             cancelOpening();
             if (modalTransition?.closing) closeModal(true);
             else finishModalMotion();
@@ -1020,16 +1203,17 @@
             storageKey = `koala_advent_${config.year}_opened_v3${config.testDate ? '_test' : ''}`;
             sceneStorageKey = `koala_advent_${config.year}_scenes_v1${config.testDate ? '_test' : ''}`;
             state.opened = loadHistory(storageKey, 24);
-            state.viewedScenes = loadHistory(sceneStorageKey, 6);
+            state.viewedScenes = loadHistory(sceneStorageKey, 5);
             $('resetTestBtn').hidden = !config.testDate;
             loadLanguage();
             renderLanguage();
             $('welcomeYear').textContent = config.year;
             welcomeStorageKey = `koala_advent_${config.year}_welcome_v1${config.testDate ? '_test' : ''}`;
-            bonusNoticeKey = `koala_advent_${config.year}_bonus_notice_v1${config.testDate ? '_test' : ''}`;
+            bonusOpenedKey = `koala_advent_${config.year}_bonus_opened_v1${config.testDate ? '_test' : ''}`;
             bonusViewedKey = `koala_advent_${config.year}_bonus_viewed_v1${config.testDate ? '_test' : ''}`;
             state.bonusViewed = readFlag(bonusViewedKey);
-            state.bonusNoticeSeen = readFlag(bonusNoticeKey);
+            // V5.1.7:n mahdollinen testihistoria yhdistetään yhdeksi avatuksi luukuksi.
+            state.bonusOpened = new Set(loadHistory(bonusOpenedKey, bonusItems().length).size ? [1] : []);
             state.view = hasEnteredCalendar() ? 'stage' : 'welcome';
             updateViewVisibility();
             $('navDrawer').querySelector('[data-view="stage"]').setAttribute('aria-current', 'page');

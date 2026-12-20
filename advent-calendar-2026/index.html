@@ -99,15 +99,7 @@
     <section id="view-grid" class="view-container" aria-label="Kalenteri" hidden>
       <h1 class="section-heading">Kalenteri</h1>
       <div class="calendar-grid" id="calendarGrid"></div>
-      <div class="bonus-area" id="bonusArea" hidden>
-        <button type="button" class="select-card bonus-card" id="bonusCard" data-kind="bonus">
-          <svg class="bonus-gift" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
-            <path d="M7 20h34v23H7zM4 13h40v8H4zM24 13v30M24 13C6 13 9 0 17 5c4 2 7 8 7 8Zm0 0C42 13 39 0 31 5c-4 2-7 8-7 8Z" />
-          </svg>
-          <span class="bonus-label">BONUS</span>
-        </button>
-        <p>Salainen jouluyllätys!</p>
-      </div>
+      <div class="calendar-grid bonus-area" id="bonusArea" role="group" aria-label="Nörttikoalan joulu" hidden></div>
     </section>
 
     <!-- 3. Maisemat (4 adventtitaustaa) -->
@@ -121,10 +113,6 @@
       <h1 class="section-heading">Tietoa</h1>
       <div class="info-card" id="infoContent">
         <div id="infoText"></div>
-        <section class="style-description" aria-labelledby="styleTitle">
-          <h2 id="styleTitle">Cozy Cyberpunk × Studio Ghibli</h2>
-          <p id="styleDescription"></p>
-        </section>
         <section class="history-settings" aria-labelledby="historyTitle">
           <h2 id="historyTitle">Avaushistoria</h2>
           <p id="historyDescription">Haluatko kokea joulukalenterin uudelleen alusta?</p>
@@ -132,7 +120,10 @@
         </section>
       </div>
     </section>
-    <footer class="app-footer" id="appFooter" hidden>© Sprucekittys 2026</footer>
+    <footer class="app-footer" id="appFooter" hidden>
+      <div id="footerProduct">Nörttikoalan joulukalenteri · v5.1.10</div>
+      <div>© 2026 Sprucekittys</div>
+    </footer>
   </main>
 
   <dialog class="reset-dialog" id="resetDialog" aria-labelledby="resetTitle" aria-describedby="resetDescription">
@@ -145,39 +136,31 @@
   </dialog>
 
   <!-- Luukkumodaali -->
-  <div class="modal-overlay" id="doorModal" role="dialog" aria-modal="true" aria-labelledby="modalDayTitle" hidden>
+  <div class="modal-overlay" id="doorModal" role="dialog" aria-modal="true" aria-labelledby="doorTitle-1" hidden>
     <div class="modal-box">
       <div class="modal-header">
         <div class="modal-heading-group">
-          <span class="modal-day-badge" id="modalDayBadge"></span>
-          <h2 class="modal-day-title" id="modalDayTitle"></h2>
+          <div class="modal-slide-stack" id="modalDayBadge"></div>
+          <div class="modal-slide-stack" id="modalDayTitle"></div>
         </div>
       </div>
       <button type="button" class="modal-close-btn story-modal-close" id="doorModalCloseBtn" aria-label="Sulje">&times;</button>
       <div class="door-media-row">
         <div class="modal-media-frame" id="doorModalMedia">
-          <div id="doorMediaContent" class="door-media-content"></div>
+          <div id="doorMediaContent" class="door-media-content modal-slide-stack"></div>
         </div>
         <button type="button" class="modal-nav-btn modal-nav-prev" id="doorPrevBtn" aria-label="Edellinen luukku">&lsaquo;</button>
         <button type="button" class="modal-nav-btn modal-nav-next" id="doorNextBtn" aria-label="Seuraava luukku">&rsaquo;</button>
       </div>
-      <p class="modal-story-text" id="modalStoryText"></p>
-      <button type="button" class="bonus-invitation" id="bonusInvitation" hidden>Salainen jouluyllätys on avattu! Avaa bonus ✦</button>
-    </div>
-  </div>
-
-  <!-- Bonusluukku -->
-  <div class="modal-overlay" id="bonusModal" role="dialog" aria-modal="true" aria-labelledby="bonusTitle" hidden>
-    <div class="modal-box bonus-modal-box">
-      <div class="modal-header">
-        <div class="modal-heading-group">
-          <span class="modal-day-badge">Bonus</span>
-          <h2 class="modal-day-title" id="bonusTitle"></h2>
+      <div class="modal-story-text modal-slide-stack" id="modalStoryText"></div>
+      <div class="modal-aux">
+        <div class="bonus-pager" id="bonusPager" role="group" aria-label="Nörttikoalan joulun kuvasarja" hidden>
+          <button type="button" class="bonus-page-arrow" id="bonusPrevBtn" aria-label="Edellinen kuva">&lsaquo;</button>
+          <div class="bonus-dots" id="bonusDots"></div>
+          <button type="button" class="bonus-page-arrow" id="bonusNextBtn" aria-label="Seuraava kuva">&rsaquo;</button>
         </div>
+        <button type="button" class="welcome-start" id="bonusCta" aria-hidden="true" inert>Avaa jouluyllätys</button>
       </div>
-      <button type="button" class="modal-close-btn story-modal-close" id="bonusModalCloseBtn" aria-label="Sulje">&times;</button>
-      <div class="modal-media-frame" id="bonusMedia"></div>
-      <p class="modal-story-text" id="bonusStory"></p>
     </div>
   </div>
 

@@ -14,6 +14,7 @@
   --radius-md: 16px;
   --radius-sm: 12px;
   --header-h: 68px;
+  --footer-space: calc(12px + 2.21rem + max(16px, env(safe-area-inset-bottom)));
   --door-content-width: 330px;
   --available-cyan: #82e1ed;
   --available-cyan-rgb: 130, 225, 237;
@@ -220,6 +221,8 @@ body.modal-open #advent-bg {
   flex-direction: column;
 }
 
+body:not(.welcome-active) .app-main { padding-bottom: var(--footer-space); }
+
 /* 1. PÄIVÄN LUUKKU */
 
 .view-stage {
@@ -332,6 +335,7 @@ body.modal-open #advent-bg {
 .modal-header {
   width: min(100%, var(--door-content-width));
   display: block;
+  flex-shrink: 0;
 }
 
 .modal-heading-group {
@@ -523,13 +527,6 @@ body.modal-open #advent-bg {
   line-height: 1.05;
 }
 
-.advent-number::after {
-  content: '.';
-  position: absolute;
-  left: 100%;
-  bottom: 0;
-}
-
 .card-label {
   position: absolute;
   top: 65%;
@@ -576,7 +573,7 @@ body.modal-open #advent-bg {
 
 .stage-status {
   position: absolute;
-  bottom: max(24px, env(safe-area-inset-bottom));
+  bottom: calc(var(--footer-space) + 24px);
   text-align: center;
   padding: 8px 16px;
   background: #101729e8;
@@ -734,9 +731,11 @@ body.modal-open #snowLayer {
   }
 }
 
-/* Päivän luukun pulssi lakkaa ensimmäiseen avaukseen. */
+/* Päivän luukun pulssi lakkaa ensimmäiseen avaukseen.
+   Hohde erottuu myös silloin, kun käyttäjä on poistanut animaatiot käytöstä. */
 
 .select-card.is-today:not(.is-opened):not(:disabled) {
+  box-shadow: 0 7px 20px #0005, 0 0 16px 2px rgba(var(--available-cyan-rgb), .55), inset 0 0 8px rgba(var(--available-cyan-rgb), .15);
   animation: door-pulse 2.8s ease-in-out infinite;
 }
 
@@ -871,48 +870,157 @@ body.christmas-theme {
 }
 
 .bonus-area {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  margin-top: 32px;
-  color: var(--gold);
-  text-align: center;
+  margin-top: clamp(10px, 2vw, 18px);
 }
 
-.bonus-card {
-  width: clamp(135px, 25vw, 175px);
-  gap: 10px;
+.select-card.bonus-card {
   color: var(--gold);
   border: 2px solid var(--gold);
   background: radial-gradient(ellipse at center, #5a3f24, #191622 75%);
   box-shadow: 0 0 20px rgba(var(--gold-rgb), .23);
+  --pattern-accent: var(--warm-accent);
 }
 
-.bonus-gift {
-  width: 45px;
-  height: 45px;
+/* Bonuksen kultainen pulssi on erillinen päivän syaanista. */
+.select-card.bonus-card:not(.is-opened):not(:disabled) {
+  box-shadow: 0 7px 20px #0005, 0 0 16px 2px rgba(var(--gold-rgb), .55), inset 0 0 8px rgba(var(--gold-rgb), .15);
+  animation: bonus-pulse 2.8s ease-in-out infinite;
 }
 
-.bonus-label {
-  font-family: 'Orbitron', sans-serif;
-  font-weight: 800;
-  letter-spacing: .08em;
+@keyframes bonus-pulse {
+  0%, 100% {
+    box-shadow: 0 7px 20px #0005, 0 0 8px rgba(var(--gold-rgb), .38), inset 0 0 8px rgba(var(--gold-rgb), .15);
+    border-color: rgba(var(--gold-rgb), .75);
+  }
+
+  50% {
+    box-shadow: 0 7px 20px #0005, 0 0 32px 6px rgba(var(--gold-rgb), .85), inset 0 0 26px rgba(var(--gold-rgb), .38);
+    border-color: var(--gold);
+  }
 }
 
-.bonus-invitation {
-  width: min(100%, var(--door-content-width));
-  flex-shrink: 0;
-  border: 1px solid var(--gold);
-  border-radius: var(--radius-sm);
-  padding: 12px;
-  background: rgba(var(--gold-rgb), .1);
-  color: var(--gold);
-  font: inherit;
-  cursor: pointer;
+/* Pidemmät maisema- ja bonusotsikot mitoitetaan kortin leveyden mukaan. */
+.select-card:is(.bonus-card, .scene-card) {
+  container-type: inline-size;
 }
-
+.bonus-card .card-number {
+  display: grid;
+  text-align: center;
+  font-size: min(clamp(1.35rem, 3.2vw, 1.95rem), 12cqw);
+  white-space: nowrap;
+}
+.scene-card .card-number {
+  text-align: center;
+  font-size: min(clamp(.75rem, 2vw, 1.1rem), 12cqw);
+  max-width: 100%;
+}
 .bonus-modal-box {
   border-color: rgba(var(--gold-rgb), .65);
+}
+
+/* Sama varattu ohjaintila kaikissa luukuissa: CTA tarinan jälkeen, kuvaselaus ennen tarinaa. */
+.modal-aux {
+  display: grid;
+  width: min(100%, var(--door-content-width));
+  place-items: center;
+  flex-shrink: 0;
+}
+.modal-aux > * { grid-area: 1 / 1; }
+.modal-aux .welcome-start {
+  margin-top: 0;
+  max-width: 100%;
+}
+#bonusCta[aria-hidden="true"] { visibility: hidden; pointer-events: none; }
+.bonus-modal-box .modal-story-text { order: 1; }
+
+/* Kuvasarjan omat ohjaimet ovat erillään valkoisista päivien välisistä nuolista. */
+.bonus-pager {
+  width: min(100%, var(--door-content-width));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.bonus-dots {
+  display: flex;
+  align-items: center;
+}
+.bonus-page-arrow, .bonus-dot {
+  border: 0;
+  background: transparent;
+  color: var(--gold);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.bonus-page-arrow {
+  width: 44px;
+  height: 44px;
+  font-size: 1.65rem;
+  line-height: 1;
+}
+.bonus-page-arrow:disabled {
+  opacity: .3;
+  cursor: default;
+}
+.bonus-dot {
+  width: 24px;
+  height: 44px;
+}
+.bonus-dot::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+}
+.bonus-dot[aria-current="true"]::before {
+  background: var(--gold);
+}
+.bonus-page-arrow:focus-visible, .bonus-dot:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+.modal-slide-stack > .door-size {
+  grid-area: 1 / 1;
+  min-width: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.modal-slide-stack > .modal-slide.bonus-static-date { transition: none; }
+
+/* Yhteinen ristihäivytys kaikille luukuille: vanha sisältö poistetaan vaihdon jälkeen. */
+.modal-slide-stack {
+  display: grid;
+  place-items: stretch;
+  flex-shrink: 0;
+}
+
+.modal-slide-stack > .modal-slide {
+  grid-area: 1 / 1;
+  min-width: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .28s ease, visibility 0s linear .28s;
+}
+
+.modal-slide-stack > .modal-slide.is-current {
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0s;
+}
+
+#doorMediaContent > .modal-slide {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-slide-stack > .modal-slide { transition: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1076,15 +1184,24 @@ body.christmas-theme {
 
 /* Shared footer, outside the content cards. */
 .app-footer {
-  margin-top: auto;
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 20;
   padding: 12px 16px max(16px, env(safe-area-inset-bottom));
   color: var(--text-muted);
   font-size: .85rem;
+  line-height: 1.3;
   text-align: center;
-  background: linear-gradient(0deg, var(--bar-gradient-stops));
+  background: linear-gradient(0deg, var(--footer-shade, transparent) 72%, transparent),
+              linear-gradient(0deg, var(--bar-gradient-stops));
 }
-.style-description, .history-settings { margin-top: 24px; }
-.style-description h2, .history-settings h2 {
+/* Kalenterissa kuvakortit vierivät footerin takana. Säilytä myös jouluteeman sävy. */
+#view-grid:not([hidden]) ~ .app-footer {
+  --footer-shade: rgba(0, 0, 0, .15);
+}
+body.modal-open .app-footer { visibility: hidden; }
+.history-settings { margin-top: 24px; }
+.history-settings h2 {
   font-size: 1rem;
   color: var(--cyan);
   margin-bottom: 8px;
@@ -1285,24 +1402,14 @@ body.christmas-theme {
   object-fit: cover;
 }
 
-/* V5.1.2: avattujen kuva- ja maisemakorttien numero näkyy kuvan päällä. */
+/* Sama keskitys, typografia ja kontrasti avatuissa luukuissa ja maisemissa. */
 .select-card:has(> .card-preview.is-ready) > .card-number {
-  position: absolute;
-  top: 8px;
-  left: 8px;
   z-index: 3;
-  padding: 4px 7px;
-  border-radius: 6px;
-  background: rgba(11, 16, 32, .85);
   color: var(--gold);
-  font-size: clamp(.85rem, 2vw, 1.15rem);
-  line-height: 1.15;
+  -webkit-text-stroke: 1px #0b1122;
+  paint-order: stroke fill;
+  text-shadow: 0 1px 3px #000, 0 0 5px #000;
   pointer-events: none;
-}
-
-/* Adventin järjestysluvun piste kuuluu samaan numeropintaan. */
-.select-card:has(> .card-preview.is-ready) > .advent-number::after {
-  position: static;
 }
 
 /* Navigation retains its own semantic color in the Christmas theme. */

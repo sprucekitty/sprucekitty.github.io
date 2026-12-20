@@ -358,25 +358,64 @@
     }
   ],
   "bonus": {
-    "title": "Nörttikoalan joulu",
-    "text": "Nörttikoalan on aika vaihtaa lumihiutaleet etelän aurinkoon, neonvalaistuille rantakaduille ja sähköisille skeittilaudoille. Hyvää joulua!",
-    "src": "assets/bonus/bonus.jpg",
-    "type": "image",
+    "items": [
+      {
+        "title": "Joulupajan viimeiset viritykset",
+        "text": "Jouluaaton viimeiset valmistelut ovat käynnissä. Hyvässä seurassa koodikin tuntuu toimivan paremmin, eikä pieni tekninen takaisku haittaa, kun pipareita riittää.",
+        "titleEn": "Final tweaks in the Christmas workshop",
+        "textEn": "The final Christmas Eve preparations are underway. Code seems to work better in good company, and a little technical setback doesn’t matter when there are plenty of gingerbread cookies.",
+        "alt": "Nörttikoala ystävineen joulupajassa.",
+        "altEn": "Nerdy Koala and friends in the Christmas workshop.",
+        "src": "assets/bonus/bonus-02.jpg",
+        "type": "image"
+      },
+      {
+        "title": "Lumileikkejä",
+        "text": "Kun pajan työt on saatu päätökseen, on aika lähteä ulos lumileikkeihin. Tonttulakkinen robottikin osallistuu lumiukon rakentamiseen.",
+        "titleEn": "Fun in the snow",
+        "textEn": "With the workshop jobs finished, it’s time to head outside for some fun in the snow. Even the robot in a Santa hat helps build a snowman.",
+        "alt": "Nörttikoala, ystävät ja robotti leikkivät lumessa.",
+        "altEn": "Nerdy Koala, friends and a robot play in the snow.",
+        "src": "assets/bonus/bonus-03.jpg",
+        "type": "image"
+      },
+      {
+        "title": "Kybersaunan löylyt",
+        "text": "Talvipakkasen jälkeen maistuvat joulusaunan pehmeät löylyt ja lämmin juoma. Hetkeksi kiireinen teknologiamaailma saa jäädä ulkopuolelle.",
+        "titleEn": "Cyber sauna",
+        "textEn": "After the winter chill, the gentle warmth of the Christmas sauna and a hot drink are just right. For a moment, the busy world of technology can stay outside.",
+        "alt": "Nörttikoala ja ystävät saunovat neonvalojen keskellä.",
+        "altEn": "Nerdy Koala and friends relax in a neon-lit sauna.",
+        "src": "assets/bonus/bonus-04.jpg",
+        "type": "image"
+      },
+      {
+        "title": "Yhteinen joulupöytä",
+        "text": "Joulupöytä notkuu herkkuja. Ystävät kohottavat maljan yhteiselle joululle ja nauttivat kynttilöiden loisteesta.",
+        "titleEn": "Christmas dinner together",
+        "textEn": "The Christmas table is laden with treats. The friends raise a toast to Christmas together and enjoy the glow of candlelight.",
+        "alt": "Nörttikoala ja ystävät yhteisessä joulupöydässä.",
+        "altEn": "Nerdy Koala and friends share Christmas dinner.",
+        "src": "assets/bonus/bonus-05.jpg",
+        "type": "image"
+      },
+      {
+        "title": "Joulupukki ja kyberlahjat",
+        "text": "Illan odotetuin vieras saapuu vihdoin. Joulupukin syaanina ja magentana hohtavat lahjapaketit viimeistelevät ystävien satumaisen jouluaaton.",
+        "titleEn": "Santa and cyber presents",
+        "textEn": "The evening’s most eagerly awaited guest finally arrives. Santa’s presents glowing in cyan and magenta complete the friends’ magical Christmas Eve.",
+        "alt": "Joulupukki, Nörttikoala ja ystävät kybermökkipajassa hohtavien lahjojen keskellä.",
+        "altEn": "Santa, Nerdy Koala and friends in the cyber cabin workshop among glowing presents.",
+        "src": "assets/bonus/bonus-01.jpg",
+        "type": "image"
+      }
+    ],
     "scenery": {
       "desktopImage": "assets/scenery/bonus-16x9.jpg",
       "mobileImage": "assets/scenery/bonus-9x16.jpg",
-      "snow": false,
-      "alt": "Jouluinen neonvalaistu skeittipuisto.",
-      "altEn": "Christmas lights and neon at the skatepark."
-    },
-    "titleEn": "Nerdy Koala’s Christmas",
-    "textEn": "It is time for Nerdy Koala to swap snowflakes for the sunshine of holiday paradise, neon-lit beach promenades and electric skateboards. Merry Christmas!",
-    "extraScene": {
-      "desktopImage": "assets/scenery/bonus-extra-16x9.jpg",
-      "mobileImage": "assets/scenery/bonus-extra-9x16.jpg",
-      "snow": false,
-      "alt": "Joulupukki ja Petteri istuvat rannalla auringonlaskussa.",
-      "altEn": "Santa Claus and Rudolph sit on the beach at sunset."
+      "snow": true,
+      "alt": "Jouluinen hirsimökki ja paja lumisen neonvalaistun kaupungin keskellä.",
+      "altEn": "A festive log cabin and workshop in a snowy neon-lit city."
     }
   },
   "titleEn": "Nerdy Koala’s Advent Calendar 2026",

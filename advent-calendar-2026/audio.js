@@ -1,9 +1,10 @@
 /* Joulukalenteri 2026 – synthesized Christmas soundscape (Web Audio API, no audio files needed) */
 (function () {
   'use strict';
-  let ctx = null, master = null, musicGain = null, sfxGain = null, reverb = null;
+  let ctx = null, master = null, musicGain = null, musicBus = null, sfxGain = null, sfxBus = null, bonusGain = null, bonusBus = null;
   let enabled = false, musicTimer = null, step = 0, nextBar = 0;
   let paused = false, video = false, generation = 0, secretUntil = 0;
+  let bonusMode = false, bonusTimer = null, resumeStarted = null;
   const sources = new Set();
   function track(source, nodes, channel) {
     const entry = { source, channel };
@@ -27,11 +28,27 @@
     if (ctx) return;
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ctx = new AC();
+    const context = ctx;
+    context.addEventListener("statechange", () => {
+      if (ctx !== context) return;
+      if (context.state === "running") {
+        if (enabled && !paused && !video) wake();
+      } else if (enabled && !paused && !video) {
+        stopMusic(); stopBonusLoop(); clearEffects();
+      }
+    });
     master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
-    reverb = ctx.createConvolver(); reverb.buffer = impulse(ctx);
-    const wet = ctx.createGain(); wet.gain.value = .32; reverb.connect(wet); wet.connect(master);
-    musicGain = ctx.createGain(); musicGain.gain.value = 0; musicGain.connect(master); musicGain.connect(reverb);
-    sfxGain = ctx.createGain(); sfxGain.gain.value = .8; sfxGain.connect(master); sfxGain.connect(reverb);
+    const room = impulse(ctx);
+    const channel = gain => {
+      const input = ctx.createGain(), bus = ctx.createGain(), reverb = ctx.createConvolver(), wet = ctx.createGain();
+      input.gain.value = gain; reverb.buffer = room; wet.gain.value = .32;
+      input.connect(bus); input.connect(reverb); reverb.connect(wet); wet.connect(bus); bus.connect(master);
+      return [input, bus];
+    };
+    [musicGain, musicBus] = channel(.55);
+    [sfxGain, sfxBus] = channel(.8);
+    [bonusGain, bonusBus] = channel(.8);
+    musicBus.gain.value = bonusBus.gain.value = 0;
   }
   /* music-box / bell voice */
   function bell(freq, t, dur = 1.6, vol = .18, out = musicGain) {
@@ -69,35 +86,47 @@
   const PATTERN = [0, 2, 1, 3, 2, 1, 3, 2];
   const BEAT = .42;
   function schedule() {
-    if (!enabled || !ctx || paused || video) return;
-    if (nextBar < ctx.currentTime) nextBar = ctx.currentTime + .08;
-    const t0 = nextBar;
-    const bar = Math.floor(step / 8) % 4, chord = CHORDS[bar];
-    for (let i = 0; i < 8; i++) {
-      const n = chord[PATTERN[i]] + 12 + (i === 7 && bar % 2 ? 12 : 0);
-      bell(N(n), t0 + i * BEAT, 1.8, i === 0 ? .14 : .09);
+    musicTimer = null;
+    if (!enabled || !ctx || paused || video || bonusMode || ctx.state !== 'running') return;
+    try {
+      if (nextBar < ctx.currentTime) nextBar = ctx.currentTime + .08;
+      const t0 = nextBar;
+      const bar = Math.floor(step / 8) % 4, chord = CHORDS[bar];
+      for (let i = 0; i < 8; i++) {
+        const n = chord[PATTERN[i]] + 12 + (i === 7 && bar % 2 ? 12 : 0);
+        bell(N(n), t0 + i * BEAT, 1.8, i === 0 ? .14 : .09);
+      }
+      pad(chord.slice(0, 3).map(n => N(n - 12)), t0, BEAT * 8 + .4);
+      bell(N(chord[0] - 12), t0, 2.4, .08);
+      if (bar === 3) sleighBells(t0 + BEAT * 6, .03);
+      step += 8;
+      nextBar += BEAT * 8;
+      musicTimer = setTimeout(schedule, Math.max(0, (nextBar - ctx.currentTime - .14) * 1000));
+    } catch {
+      cancelSources(musicGain);
+      nextBar = ctx.currentTime + .08;
+      // Recover a failed bar instead of leaving a stale timer ID.
+      if (enabled && !paused && !video && !bonusMode && ctx.state === 'running') musicTimer = setTimeout(schedule, 250);
     }
-    pad(chord.slice(0, 3).map(n => N(n - 12)), t0, BEAT * 8 + .4);
-    bell(N(chord[0] - 12), t0, 2.4, .08);
-    if (bar === 3) sleighBells(t0 + BEAT * 6, .03);
-    step += 8;
-    nextBar += BEAT * 8;
-    musicTimer = setTimeout(schedule, Math.max(0, (nextBar - ctx.currentTime - .14) * 1000));
+  }
+  function setBus(bus, value) {
+    if (!ctx || !bus) return;
+    bus.gain.cancelScheduledValues(ctx.currentTime);
+    bus.gain.setValueAtTime(value, ctx.currentTime);
   }
   function startMusic() {
-    if (!ctx || paused || video || musicTimer !== null) return;
+    if (!ctx || paused || video || bonusMode || musicTimer !== null) return;
     nextBar = ctx.currentTime + .08;
+    setBus(musicBus, 1);
     musicGain.gain.cancelScheduledValues(ctx.currentTime);
-    musicGain.gain.setTargetAtTime(secretUntil > ctx.currentTime ? .10 : .55, ctx.currentTime, .8);
-    if (secretUntil > ctx.currentTime) musicGain.gain.setTargetAtTime(.55, secretUntil, .8);
+    musicGain.gain.setValueAtTime(0, ctx.currentTime);
+    musicGain.gain.setTargetAtTime(.55, ctx.currentTime, .8);
     schedule();
   }
   function stopMusic() {
     clearTimeout(musicTimer); musicTimer = null;
-    if (ctx) { musicGain.gain.cancelScheduledValues(ctx.currentTime); musicGain.gain.setTargetAtTime(0, ctx.currentTime, .25);
-      const end = ctx.currentTime + .8;
-      for (const entry of sources) if (entry.channel === musicGain) { try { entry.source.stop(end); } catch {} }
-    }
+    setBus(musicBus, 0);
+    if (ctx) cancelSources(musicGain);
   }
 
   const SFX = {
@@ -108,17 +137,6 @@
       sleighBells(t + .1, .06, sfxGain);
     },
     view() { const t = ctx.currentTime + .01; bell(N(79), t, .9, .1, sfxGain); bell(N(84), t + .08, 1, .08, sfxGain); },
-    locked() {
-      const t = ctx.currentTime + .01, o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'square'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(110, t + .18);
-      g.gain.setValueAtTime(.07, t); g.gain.exponentialRampToValueAtTime(.001, t + .22);
-      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1200;
-      o.connect(lp); lp.connect(g); g.connect(sfxGain); track(o, [lp, g], sfxGain); o.start(t); o.stop(t + .25);
-      const t2 = t + .13, o2 = ctx.createOscillator(), g2 = ctx.createGain(), lp2 = ctx.createBiquadFilter();
-      o2.type = 'square'; o2.frequency.value = 98; lp2.type = 'lowpass'; lp2.frequency.value = 1200;
-      g2.gain.setValueAtTime(.05, t2); g2.gain.exponentialRampToValueAtTime(.001, t2 + .18);
-      o2.connect(lp2); lp2.connect(g2); g2.connect(sfxGain); track(o2, [lp2, g2], sfxGain); o2.start(t2); o2.stop(t2 + .2);
-    },
     tick() { const t = ctx.currentTime + .005; bell(N(96), t, .25, .035, sfxGain); },
     toggle() { const t = ctx.currentTime + .01; bell(N(76), t, .6, .1, sfxGain); bell(N(83), t + .09, .8, .1, sfxGain); },
     secret() { // Jingle Bells (traditional, public domain) on bells + sparkle
@@ -126,13 +144,10 @@
       const mel = [[64, 1], [64, 1], [64, 2], [64, 1], [64, 1], [64, 2], [64, 1], [67, 1], [60, 1.5], [62, .5], [64, 4],
         [65, 1], [65, 1], [65, 1.5], [65, .5], [65, 1], [64, 1], [64, 1], [64, .5], [64, .5], [67, 1], [67, 1], [65, 1], [62, 1], [60, 4]];
       let x = 0;
-      mel.forEach(([n, d]) => { bell(N(n + 12), t + x * q, Math.max(.6, d * q * 2), .16, sfxGain); bell(N(n), t + x * q, Math.max(.6, d * q * 2), .06, sfxGain); x += d; });
+      mel.forEach(([n, d]) => { bell(N(n + 12), t + x * q, Math.max(.6, d * q * 2), .16, bonusGain); bell(N(n), t + x * q, Math.max(.6, d * q * 2), .06, bonusGain); x += d; });
       secretUntil = t + x * q + 3.2;
-      musicGain.gain.cancelScheduledValues(t);
-      musicGain.gain.setTargetAtTime(.10, t, .12);
-      musicGain.gain.setTargetAtTime(.55, secretUntil, .8);
-      for (let i = 0; i < x; i += 2) sleighBells(t + i * q, .04, sfxGain);
-      [60, 64, 67, 72].forEach((n, i) => bell(N(n), t + x * q + i * .05, 3, .1, sfxGain));
+      for (let i = 0; i < x; i += 2) sleighBells(t + i * q, .04, bonusGain);
+      [60, 64, 67, 72].forEach((n, i) => bell(N(n), t + x * q + i * .05, 3, .1, bonusGain));
     }
   };
 
@@ -142,44 +157,90 @@
     master.gain.setTargetAtTime(value, ctx.currentTime, .035);
   }
   function clearEffects() {
-    if (!ctx) return;
-    cancelSources(sfxGain);
-    if (secretUntil > ctx.currentTime && !paused && !video && enabled) {
-      musicGain.gain.cancelScheduledValues(ctx.currentTime);
-      musicGain.gain.setTargetAtTime(.55, ctx.currentTime, .25);
-    }
+    if (ctx) cancelSources(sfxGain);
+  }
+  function stopBonusLoop() {
+    clearTimeout(bonusTimer); bonusTimer = null;
+    setBus(bonusBus, 0);
+    if (ctx) cancelSources(bonusGain);
     secretUntil = 0;
   }
-  async function wake() {
-    const token = ++generation;
+  function bonusLoop() {
+    bonusTimer = null;
+    if (!bonusMode || !enabled || !ctx || paused || video || ctx.state !== 'running') return;
     try {
-      await ctx.resume();
-      if (token !== generation || !enabled || paused || video || ctx.state !== 'running') return;
-      if (musicTimer === null) cancelSources(musicGain);
-      fadeMaster(.9); startMusic();
-    } catch { /* Optional audio: retry on the next user gesture. */ }
+      setBus(bonusBus, 1);
+      if (secretUntil <= ctx.currentTime) SFX.secret();
+      bonusTimer = setTimeout(bonusLoop, Math.max(100, (secretUntil - ctx.currentTime) * 1000));
+    } catch {
+      stopBonusLoop();
+      if (bonusMode && enabled && !paused && !video) bonusTimer = setTimeout(bonusLoop, 500);
+    }
+  }
+  function ready() {
+    resumeStarted = null;
+    if (!enabled || paused || video || ctx?.state !== 'running') return;
+    fadeMaster(.9);
+    setBus(sfxBus, 1);
+    if (bonusMode) {
+      stopMusic();
+      if (bonusTimer === null) bonusLoop();
+    } else {
+      stopBonusLoop();
+      startMusic();
+    }
+  }
+  async function wake() {
+    if (!ctx || !enabled || paused || video) return;
+    const context = ctx;
+    if (context.state === 'running') { ready(); return; }
+    const token = ++generation;
+    if (resumeStarted === null) resumeStarted = performance.now();
+    try {
+      await context.resume();
+      if (token !== generation || ctx !== context) return;
+      ready();
+    } catch {
+      // Retry on a subsequent user interaction; a stuck context can be replaced there.
+    }
+  }
+  function discardContext() {
+    const old = ctx;
+    ++generation;
+    clearTimeout(musicTimer); musicTimer = null;
+    stopBonusLoop();
+    cancelSources();
+    sources.clear(); secretUntil = 0; resumeStarted = null;
+    ctx = master = musicGain = musicBus = sfxGain = sfxBus = bonusGain = bonusBus = null;
+    if (old && old.state !== 'closed') old.close().catch(() => {});
   }
   function silence() {
-    ++generation;
-    stopMusic(); fadeMaster(0); clearEffects();
-    // Remove already scheduled notes before a rapid restart.
-    if (ctx) for (const entry of sources) if (entry.channel === musicGain) { try { entry.source.stop(ctx.currentTime + .18); } catch {} }
+    ++generation; resumeStarted = null;
+    stopBonusLoop(); stopMusic(); fadeMaster(0); clearEffects();
+    setBus(sfxBus, 0);
   }
   window.XmasAudio = {
-    get enabled() { return enabled; },
-    get running() { return ctx?.state === 'running'; },
+    get running() { return ctx?.state === 'running' && (video || (bonusMode ? bonusTimer !== null : musicTimer !== null)); },
     setEnabled(on) {
       if (!on) { enabled = false; silence(); return false; }
-      try { init(); } catch { return false; }
+      // A stalled resume on iOS may need a fresh context on the next gesture.
+      if (ctx && (ctx.state === 'closed' || (ctx.state !== 'running' && resumeStarted !== null && performance.now() - resumeStarted > 1500))) discardContext();
+      try { init(); } catch { discardContext(); return false; }
       if (!ctx) return false;
       enabled = true; if (!paused && !video) wake(); return true;
     },
     play(name) {
-      if (!enabled || !ctx || paused || video || !SFX[name]) return;
-      if (name === 'secret' && secretUntil > ctx.currentTime) return;
+      if (!enabled || !ctx || paused || video || ctx.state !== 'running' || name === 'secret' || !SFX[name]) return;
       try { SFX[name](); } catch { /* optional audio */ }
     },
     clearEffects,
+    setBonus(on) {
+      if (bonusMode === !!on) return;
+      bonusMode = !!on;
+      stopBonusLoop(); stopMusic(); clearEffects();
+      // One music mode only. No ambient notes or wet reverb under Jingle Bells.
+      if (enabled && !paused && !video) wake();
+    },
     setVideo(on) {
       if (video === !!on) return;
       video = !!on;

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#421A28">
+  <meta name="description" content="Joulutervehdys Turusta – 12 kuvallista postikorttia.">
+  <title>Jouluterveisiä 2026</title>
+  <link rel="canonical" href="https://sprucekitty.github.io/christmas-card-2026/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fi_FI">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:title" content="Jouluterveisiä 2026">
+  <meta property="og:description" content="Joulutervehdys Turusta – 12 kuvallista postikorttia.">
+  <meta property="og:url" content="https://sprucekitty.github.io/christmas-card-2026/">
+  <meta property="og:image" content="https://sprucekitty.github.io/christmas-card-2026/assets/cover/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Joulutervehdys Turusta">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23421A28'/%3E%3Cpath d='M6 9h20v14H6z M6 9l10 8L26 9' fill='none' stroke='%23F5EBD6' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="audio.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="top-bar">
+    <button id="homeBtn" class="brand-btn" type="button" disabled>Jouluterveisiä 2026</button>
+    <div class="header-actions">
+      <div class="language-switch" role="group" aria-label="Kieli / Language">
+        <button type="button" disabled data-language="fi" lang="fi" aria-label="Suomi" aria-pressed="true">FI</button>
+        <span aria-hidden="true">/</span>
+        <button type="button" disabled data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+      </div>
+      <button class="icon-btn sound-toggle" id="soundBtn" type="button" disabled aria-pressed="false" aria-label="Äänet pois">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 9h4l5-4v14l-5-4H3z"/>
+          <path class="sound-on" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>
+          <path class="sound-off" d="m16 9 6 6m0-6-6 6"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="menuBtn" type="button" disabled aria-label="Valikko" aria-expanded="false" aria-controls="navDrawer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </header>
+  <div id="navBackdrop" class="nav-backdrop" hidden></div>
+  <nav id="navDrawer" class="nav-drawer" aria-label="Päävalikko" hidden>
+    <button type="button" disabled data-view="card" data-i18n="card">Joulukortti</button>
+    <button type="button" disabled data-view="gallery" data-i18n="gallery">Kuvagalleria</button>
+    <button type="button" disabled data-view="info" data-i18n="info">Tietoa</button>
+  </nav>
+  <main id="appMain" class="app-main">
+    <p id="appError" class="app-error" role="alert" hidden></p>
+    <section id="view-welcome" class="view-welcome" aria-labelledby="welcomeTitle">
+      <div id="coverPicture" class="cover-picture">
+        <img id="coverImage" alt="">
+      </div>
+      <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+      <p class="cover-error" id="coverError" role="status" hidden></p>
+      <div class="welcome-content">
+        <h1 id="welcomeTitle"></h1>
+        <button class="cta" id="startBtn" type="button" disabled>Ladataan kuvia…</button>
+      </div>
+    </section>
+    <section id="view-gallery" class="view-container" aria-labelledby="galleryTitle" hidden>
+      <h1 id="galleryTitle" class="section-heading" data-i18n="gallery">Kuvagalleria</h1>
+      <div id="calendarGrid" class="calendar-grid"></div>
+    </section>
+    <section id="view-info" class="view-container" aria-labelledby="infoTitle" hidden>
+      <h1 id="infoTitle" class="section-heading"></h1>
+      <div class="info-content" id="infoContent"></div>
+    </section>
+    <!-- Yhteinen koko sisältöalueen korttimodaali: header ja footer pysyvät käytettävissä. -->
+    <section id="view-viewer" class="view-viewer" hidden role="region" aria-label="Joulukortti">
+    <button type="button" id="closeBtn" class="icon-btn close-btn" aria-label="Sulje">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+      <div id="cardStage" class="card-stage">
+        <div id="deck" class="deck"></div>
+        <button type="button" class="icon-btn arrow arrow-prev" id="prevBtn" aria-label="Edellinen kuva">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg>
+        </button>
+        <button type="button" class="icon-btn arrow arrow-next" id="nextBtn" aria-label="Seuraava kuva">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg>
+        </button>
+      </div>
+      <div id="playbackControls" class="playback-controls" hidden>
+    <button type="button" id="playBtn" class="icon-btn" aria-label="Tauota">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path class="pause-icon" d="M9 5v14m6-14v14"/>
+        <path class="play-icon" d="m8 5 12 7-12 7z"/>
+        <path class="replay-icon" d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/>
+      </svg>
+    </button>
+      </div>
+    </section>
+  </main>
+  <footer id="viewerFooter" class="app-footer">
+    <div class="footer-product" id="footerProduct">Jouluterveisiä 2026 · v1.0.2</div>
+    <div class="footer-credit">© 2026 Sprucekittys</div>
+  </footer>
+  <div id="liveStatus" class="sr-only" aria-live="polite"></div>
+</body>
+</html>

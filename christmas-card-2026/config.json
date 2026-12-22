@@ -1,7 +1,7 @@
 {
-  "version": "1.0.2",
+  "version": "1.0.3",
   "title": "Jouluterveisiä 2026",
-  "titleEn": "Christmas greetings 2026",
+  "titleEn": "Season’s Greetings 2026",
   "greeting": "Joulun rauhaa, joulun valoa,\nhiljaisia hetkiä ja hyvää mieltä.\nHyvää joulua!",
   "greetingEn": "Christmas peace and Christmas light,\nquiet moments and happiness.\nMerry Christmas!",
   "intervalSeconds": 3,

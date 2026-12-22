@@ -23,10 +23,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <!-- DEV-BEGIN -->
+  <script defer src="config.local.js"></script>
+  <script defer src="dev.js"></script>
+  <!-- DEV-END -->
   <script defer src="audio.js"></script>
   <script defer src="app.js"></script>
 </head>
-<body>
+<body class="welcome-active">
   <header class="top-bar">
     <button id="homeBtn" class="brand-btn" type="button" disabled>Jouluterveisiä 2026</button>
     <div class="header-actions">
@@ -52,6 +56,9 @@
     <button type="button" disabled data-view="card" data-i18n="card">Joulukortti</button>
     <button type="button" disabled data-view="gallery" data-i18n="gallery">Kuvagalleria</button>
     <button type="button" disabled data-view="info" data-i18n="info">Tietoa</button>
+    <!-- DEV-BEGIN -->
+    <button type="button" id="devNav" disabled data-view="dev">Testaus</button>
+    <!-- DEV-END -->
   </nav>
   <main id="appMain" class="app-main">
     <p id="appError" class="app-error" role="alert" hidden></p>
@@ -74,6 +81,12 @@
       <h1 id="infoTitle" class="section-heading"></h1>
       <div class="info-content" id="infoContent"></div>
     </section>
+    <!-- DEV-BEGIN -->
+    <section id="view-dev" class="view-container" aria-labelledby="devTitle" hidden>
+      <h1 id="devTitle" class="section-heading">Testaus</h1>
+      <div id="devContent" class="info-content dev-controls"></div>
+    </section>
+    <!-- DEV-END -->
     <!-- Yhteinen koko sisältöalueen korttimodaali: header ja footer pysyvät käytettävissä. -->
     <section id="view-viewer" class="view-viewer" hidden role="region" aria-label="Joulukortti">
     <button type="button" id="closeBtn" class="icon-btn close-btn" aria-label="Sulje">
@@ -100,7 +113,7 @@
     </section>
   </main>
   <footer id="viewerFooter" class="app-footer">
-    <div class="footer-product" id="footerProduct">Jouluterveisiä 2026 · v1.0.2</div>
+    <div class="footer-product" id="footerProduct">Jouluterveisiä 2026 · v1.0.3</div>
     <div class="footer-credit">© 2026 Sprucekittys</div>
   </footer>
   <div id="liveStatus" class="sr-only" aria-live="polite"></div>

@@ -4,13 +4,17 @@
   const $ = id => document.getElementById(id);
   let PREFIX = 'turku_card_2026_';
   const views = ['welcome','gallery','info','viewer'];
+  // DEV-BEGIN
+  PREFIX += 'dev_';
+  views.push('dev');
+  // DEV-END
   const storage = {
     get(k) { try { return localStorage.getItem(PREFIX + k); } catch { return null; } },
     set(k,v) { try { localStorage.setItem(PREFIX + k, v); } catch {} }
   };
   const ui = {
-    fi:{ card:'Joulukortti', gallery:'Kuvagalleria', info:'Tietoa', open:'Avaa joulukortti', menu:'Valikko', soundOn:'Äänet päällä', soundOff:'Äänet pois', previous:'Edellinen kuva', next:'Seuraava kuva', pause:'Tauota', play:'Jatka', replay:'Katso uudelleen', close:'Sulje', missing:'Kuva puuttuu', configError:'Joulukortin asetuksia ei voitu ladata.', loading:'Ladataan kuvia…' },
-    en:{ card:'Christmas card', gallery:'Gallery', info:'About', open:'Open Christmas card', menu:'Menu', soundOn:'Sound on', soundOff:'Sound off', previous:'Previous image', next:'Next image', pause:'Pause', play:'Resume', replay:'Watch again', close:'Close', missing:'Image unavailable', configError:'Christmas card settings could not be loaded.', loading:'Loading images…' }
+    fi:{ card:'Joulukortti', gallery:'Kuvagalleria', info:'Tietoa', open:'Avaa', menu:'Valikko', soundOn:'Äänet päällä', soundOff:'Äänet pois', previous:'Edellinen kuva', next:'Seuraava kuva', pause:'Tauota', play:'Jatka', replay:'Katso uudelleen', close:'Sulje', missing:'Kuva puuttuu', configError:'Joulukortin asetuksia ei voitu ladata.', loading:'Ladataan kuvia…' },
+    en:{ card:'Christmas card', gallery:'Gallery', info:'About', open:'Open', menu:'Menu', soundOn:'Sound on', soundOff:'Sound off', previous:'Previous image', next:'Next image', pause:'Pause', play:'Resume', replay:'Watch again', close:'Close', missing:'Image unavailable', configError:'Christmas card settings could not be loaded.', loading:'Loading images…' }
   };
   let language = storage.get('language') || (navigator.language.toLowerCase().startsWith('fi') ? 'fi' : 'en');
   if (!ui[language]) language = 'fi';
@@ -27,6 +31,9 @@
   const localized = (o,k) => language === 'en' ? (o[k+'En'] ?? o[k]) : o[k];
   const aria = (el,label) => { el.setAttribute('aria-label',label); el.title = label; };
   function loadConfig() {
+    // DEV-BEGIN
+    if (location.protocol === 'file:') return Promise.resolve(window.FALLBACK_CONFIG);
+    // DEV-END
     return fetch('config.json',{cache:'no-cache'}).then(response => {
       if (!response.ok) throw Error('config.json: '+response.status);
       return response.json();
@@ -99,6 +106,9 @@
       button.disabled=!cardsReady;
       button.textContent=button.id==='startBtn'?t(cardsReady?'open':'loading'):t('card');
     }
+    // DEV-BEGIN
+    window.CardDev.setReady(cardsReady);
+    // DEV-END
   }
   async function preloadCards() {
     const generation=++preloadGeneration;
@@ -142,6 +152,10 @@
       });
       updateViewerControls();
     }
+    // DEV-BEGIN
+    $('devNav').textContent=window.CardDev.label(language);
+    if(view==='dev') renderDevelopment();
+    // DEV-END
     requestLayout();
   }
   function updateSoundButton() {
@@ -180,6 +194,7 @@
     view = name;
     views.forEach(v=>{ $('view-'+v).hidden = v !== name; });
     document.body.classList.toggle('viewer-active',name === 'viewer');
+    document.body.classList.toggle('welcome-active',name === 'welcome');
     syncAudio();
     $('appMain').scrollTop = 0;
     $('navDrawer').querySelectorAll('[data-view]').forEach(b=>{
@@ -187,6 +202,9 @@
       b.dataset.view === current ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current');
     });
     if (name === 'gallery') renderGallery();
+    // DEV-BEGIN
+    if (name === 'dev') renderDevelopment();
+    // DEV-END
     requestLayout();
   }
   function sizeDeck() {
@@ -265,6 +283,9 @@
     if(kind==='auto' && !cardsReady) return;
     if(view === 'viewer') leaveViewer();
     returnView = kind === 'manual' ? 'gallery' : 'welcome';
+    // DEV-BEGIN
+    if(view==='dev') returnView='dev';
+    // DEV-END
     focusReturn = origin;
     mode = kind; index = Math.max(0,Math.min(config.cards.length-1,i));
     playing = kind === 'auto'; ended = false;
@@ -333,6 +354,9 @@
       if (previous?.dataset.index !== undefined) $('calendarGrid').querySelector('[data-index="'+previous.dataset.index+'"]')?.focus();
       else { $('galleryTitle').setAttribute('tabindex','-1'); $('galleryTitle').focus(); }
     } else if (destination === 'welcome') $('startBtn').focus();
+    // DEV-BEGIN
+    else if(destination==='dev') { $('devTitle').setAttribute('tabindex','-1'); $('devTitle').focus(); }
+    // DEV-END
     focusReturn=null;
   }
   function populateSnow(target,count) {
@@ -354,6 +378,18 @@
     if (config.cover.snow && !reducedMotion.matches) populateSnow($('snowLayer'),84);
     else $('snowLayer').replaceChildren();
   }
+  // DEV-BEGIN
+  function renderDevelopment() {
+    window.CardDev.render({
+      config, language, cardsReady,
+      openViewer,
+      async refresh() {
+        mediaCache.clear(); galleryRendered=false;
+        await initCover(); await preloadCards();
+      }
+    });
+  }
+  // DEV-END
   function changeMenu(on) {
     setMenu(on); syncAudio();
     if(menuOpen) clearTimer(); else schedule();
@@ -415,35 +451,6 @@
       }
     });
   }
-  function positionGreeting() {
-    if (view !== 'welcome') return;
-    const stage = $('view-welcome'), image = $('coverImage');
-    if (!stage || !image) return;
-    const area = stage.getBoundingClientRect();
-    if (!area.width || !area.height) return;
-    const chosen=preferredCover();
-    const iw = chosen?.naturalWidth || (landscape.matches?16:9);
-    const ih = chosen?.naturalHeight || (landscape.matches?9:16);
-    const scale = Math.min(area.width/iw,area.height/ih);
-    const w=iw*scale, h=ih*scale, wide=iw>ih;
-    const short=h<380;
-    const top=(area.height-h)/2+h*(wide ? (short ? .14 : .21) : .23);
-    let size=Math.max(12,Math.min(wide?48:39,w*.074,h*(wide ? .07 : .055)));
-    const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
-    if (ctx) {
-      ctx.font='600 '+size+'px '+getComputedStyle($('welcomeTitle')).fontFamily;
-      const longest=Math.max(...localized(config,'greeting').split('\n').map(line=>ctx.measureText(line).width));
-      if(longest>w*.92) size*=w*.92/longest;
-    }
-    const gap = h>=500?Math.max(40,Math.min(48,h*.066)):Math.max(12,Math.min(40,h*.08));
-    stage.style.setProperty('--cover-top',((area.height-h)/2)+'px');
-    stage.style.setProperty('--cover-width',w+'px');
-    stage.style.setProperty('--cover-height',h+'px');
-    stage.style.setProperty('--greeting-top',top+'px');
-    stage.style.setProperty('--greeting-width',Math.max(1,w*.94)+'px');
-    stage.style.setProperty('--greeting-size',size+'px');
-    stage.style.setProperty('--greeting-gap',gap+'px');
-  }
   function preferredCover() {
     if(!coverChoices) return null;
     const preferred = landscape.matches?'desktop':'mobile';
@@ -470,7 +477,7 @@
     requestAnimationFrame(()=>{
       layoutQueued=false;
       if(view==='viewer') sizeDeck();
-      else if(view==='welcome') {selectCover();positionGreeting();}
+      else if(view==='welcome') selectCover();
     });
   }
   async function initCover() {
@@ -484,17 +491,20 @@
   async function init() {
     try {
       config = validate(await loadConfig());
+      // DEV-BEGIN
+      window.CardDev.restoreInterval(config);
+      // DEV-END
       renderLanguage(); bindEvents(); initSnow();
       // Enable navigation once config is ready; CTA waits for the 12 card loads.
       for(const button of document.querySelectorAll('.top-bar button,.nav-drawer button')) button.disabled=false;
       updateStartControls();
       showView('welcome');
-      document.fonts?.ready.then(requestLayout);
       initCover();
       preloadCards();
     } catch(error) {
       console.error(error); $('appError').textContent=t('configError');$('appError').hidden=false;
       $('view-welcome').hidden=true;
+      document.body.classList.toggle('welcome-active',false);
     }
   }
   init();

@@ -57,23 +57,26 @@ h1, p { margin: 0; }
 .app-main { flex: 1; min-height: 0; position: relative; overflow: auto; overscroll-behavior: contain; }
 body.viewer-active .app-main { overflow: hidden; }
 .app-error { margin: 25px; padding: 15px; border: 1px solid var(--gold); }
-/* Cover */
+/* Cover: its image fills the viewport; the existing controls overlay it.
+   Other views retain their original flex layout. */
+body.welcome-active .top-bar { position: absolute; inset: 0 0 auto; }
+body.welcome-active .app-footer { position: absolute; inset: auto 0 0; }
 .view-welcome {
   width: 100%; height: 100%; min-height: 0; position: relative; isolation: isolate;
   overflow: hidden; background: var(--wine);
 }
 .cover-picture { position: absolute; inset: 0; }
-.cover-picture img { width: 100%; height: 100%; object-fit: contain; object-position: center center; display: block; }
+.cover-picture img { width: 100%; height: 100%; object-fit: cover; object-position: center center; display: block; }
 .welcome-content {
-  position: absolute; z-index: 2; top: var(--greeting-top, 23%); left: 50%; transform: translateX(-50%); width: var(--greeting-width, 94%); max-width: 94%;
-  text-align: center; display: flex; flex-direction: column; align-items: center; gap: var(--greeting-gap, clamp(40px, 5.5dvh, 48px));
+  position: absolute; z-index: 2; top: 23%; left: 50%; transform: translateX(-50%); width: min(94%, 680px);
+  text-align: center; display: flex; flex-direction: column; align-items: center; gap: clamp(24px, 5.5dvh, 48px);
 }
-.welcome-content h1 { max-width: 100%; font: 600 var(--greeting-size, clamp(1.2rem, 5.7vw, 2.3rem))/1.18 var(--heading-font); white-space: pre; text-shadow: 0 2px 6px #152938b0; }
+.welcome-content h1 { max-width: 100%; font: 600 clamp(1.6rem, 7vw, 3rem)/1.18 var(--heading-font); white-space: pre-line; overflow-wrap: break-word; text-shadow: 0 2px 6px #152938b0; }
 .cta { color: var(--cream); background: var(--wine); font-weight: 600; border: 1px solid var(--gold); border-radius: 8px; padding: 12px 24px; font-size: clamp(.98rem, 3.9vw, 1.12rem); box-shadow: 0 3px 12px #172a3940; min-height: 44px; }
 .cta:hover { background: #542635; border-color: var(--cream); }
 /* Snow animation */
 .snow-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
-#snowLayer { inset: auto; top: var(--cover-top, 0px); left: 50%; transform: translateX(-50%); width: var(--cover-width, 100%); height: var(--cover-height, 100%); --snow-travel: calc(var(--cover-height, 100dvh) + 20px); }
+#snowLayer { --snow-travel: calc(100dvh + 20px); }
 .snowflake { position: absolute; top: -12px; left: var(--x); width: var(--size); height: var(--size); border-radius: 50%; background: #fffdf5; opacity: var(--alpha); animation: snowfall var(--duration) linear infinite; animation-delay: var(--delay); }
 @keyframes snowfall { 0% { transform: translate3d(0, -16px, 0); } 100% { transform: translate3d(var(--drift), var(--snow-travel, 110dvh), 0); } }
 .postcard .card-snow {
@@ -93,7 +96,7 @@ body.viewer-active .app-main { overflow: hidden; }
 .gallery-card .card-media img { object-fit: cover; }
 .card-media img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
 .media-missing { position: absolute; inset: 0; display: grid; align-content: center; gap: 5px; padding: 5px; color: var(--wine); text-align: center; font-size: .8rem; overflow-wrap: anywhere; }
-.cover-error { position: absolute; z-index: 3; inset: auto 16px 16px; text-align:center; font-size: .82rem; overflow-wrap: anywhere; }
+.cover-error { position: absolute; z-index: 3; inset: auto 16px calc(var(--footer-h) + env(safe-area-inset-bottom) + 16px); text-align:center; font-size: .82rem; overflow-wrap: anywhere; }
 .info-content { max-width: 620px; margin: 0 auto; line-height: 1.7; font-size: 1.05rem; }
 .info-content p + p { margin-top: 1.2em; }
 #infoContent { border: 1px solid #c9ab7545; padding: clamp(18px, 4vw, 30px); border-radius: 4px; }
@@ -136,7 +139,13 @@ body.viewer-active .app-main { overflow: hidden; }
   .arrow-prev { left: max(20px,env(safe-area-inset-left),calc(50% - 340px)); }
   .arrow-next { right: max(20px,env(safe-area-inset-right),calc(50% - 340px)); }
 }
+@media (orientation: landscape) {
+  .welcome-content { top: 21%; }
+  .welcome-content h1 { font-size: clamp(1.6rem, 4.5dvh, 3rem); }
+}
 @media (orientation: landscape) and (max-height: 480px) {
+  .welcome-content { top: max(65px, 18%); gap: 12px; }
+  .welcome-content h1 { font-size: clamp(1.15rem, 5.2dvh, 1.6rem); }
   .view-viewer { padding-top: 32px; }
   .playback-controls { flex-basis: 48px; }
   #playBtn { width: 44px; height: 44px; }
@@ -147,3 +156,17 @@ body.viewer-active .app-main { overflow: hidden; }
   .snow-layer { display: none; }
 }
 
+/* DEV-BEGIN */
+select { font: inherit; }
+select:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+.dev-controls { display: grid; grid-template-columns: minmax(0,1fr); min-width: 0; gap: 16px; }
+.dev-controls > * { min-width: 0; max-width: 100%; }
+.dev-controls label { display: grid; grid-template-columns: minmax(0,1fr); min-width: 0; gap: 5px; }
+.dev-controls select, .dev-controls button { width: 100%; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.dev-controls select, .dev-controls button { border: 1px solid var(--gold); background: var(--wine); border-radius: 4px; padding: 10px; color: var(--cream); }
+.dev-controls small { opacity: .8; }
+.dev-media-list { list-style: none; padding: 0; margin: 0; font-size: .88rem; }
+.dev-media-list li { padding: 8px 0; border-bottom: 1px solid #c9ab7545; overflow-wrap: anywhere; }
+.dev-media-list li[data-status="missing"], .dev-media-list li[data-status="ratio"] { color: #ffce9d; }
+.dev-media-list code { display: block; font-size: .78rem; }
+/* DEV-END */

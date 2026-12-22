@@ -30,7 +30,7 @@ https://sprucekitty.github.io/christmas-card-2026/
 
 ## Version
 
-1.0.2
+1.0.4
 
 ## Credits
 

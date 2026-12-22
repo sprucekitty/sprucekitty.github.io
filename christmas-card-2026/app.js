@@ -4,10 +4,6 @@
   const $ = id => document.getElementById(id);
   let PREFIX = 'turku_card_2026_';
   const views = ['welcome','gallery','info','viewer'];
-  // DEV-BEGIN
-  PREFIX += 'dev_';
-  views.push('dev');
-  // DEV-END
   const storage = {
     get(k) { try { return localStorage.getItem(PREFIX + k); } catch { return null; } },
     set(k,v) { try { localStorage.setItem(PREFIX + k, v); } catch {} }
@@ -31,9 +27,6 @@
   const localized = (o,k) => language === 'en' ? (o[k+'En'] ?? o[k]) : o[k];
   const aria = (el,label) => { el.setAttribute('aria-label',label); el.title = label; };
   function loadConfig() {
-    // DEV-BEGIN
-    if (location.protocol === 'file:') return Promise.resolve(window.FALLBACK_CONFIG);
-    // DEV-END
     return fetch('config.json',{cache:'no-cache'}).then(response => {
       if (!response.ok) throw Error('config.json: '+response.status);
       return response.json();
@@ -106,9 +99,6 @@
       button.disabled=!cardsReady;
       button.textContent=button.id==='startBtn'?t(cardsReady?'open':'loading'):t('card');
     }
-    // DEV-BEGIN
-    window.CardDev.setReady(cardsReady);
-    // DEV-END
   }
   async function preloadCards() {
     const generation=++preloadGeneration;
@@ -152,10 +142,6 @@
       });
       updateViewerControls();
     }
-    // DEV-BEGIN
-    $('devNav').textContent=window.CardDev.label(language);
-    if(view==='dev') renderDevelopment();
-    // DEV-END
     requestLayout();
   }
   function updateSoundButton() {
@@ -202,9 +188,6 @@
       b.dataset.view === current ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current');
     });
     if (name === 'gallery') renderGallery();
-    // DEV-BEGIN
-    if (name === 'dev') renderDevelopment();
-    // DEV-END
     requestLayout();
   }
   function sizeDeck() {
@@ -283,9 +266,6 @@
     if(kind==='auto' && !cardsReady) return;
     if(view === 'viewer') leaveViewer();
     returnView = kind === 'manual' ? 'gallery' : 'welcome';
-    // DEV-BEGIN
-    if(view==='dev') returnView='dev';
-    // DEV-END
     focusReturn = origin;
     mode = kind; index = Math.max(0,Math.min(config.cards.length-1,i));
     playing = kind === 'auto'; ended = false;
@@ -354,9 +334,6 @@
       if (previous?.dataset.index !== undefined) $('calendarGrid').querySelector('[data-index="'+previous.dataset.index+'"]')?.focus();
       else { $('galleryTitle').setAttribute('tabindex','-1'); $('galleryTitle').focus(); }
     } else if (destination === 'welcome') $('startBtn').focus();
-    // DEV-BEGIN
-    else if(destination==='dev') { $('devTitle').setAttribute('tabindex','-1'); $('devTitle').focus(); }
-    // DEV-END
     focusReturn=null;
   }
   function populateSnow(target,count) {
@@ -378,18 +355,6 @@
     if (config.cover.snow && !reducedMotion.matches) populateSnow($('snowLayer'),84);
     else $('snowLayer').replaceChildren();
   }
-  // DEV-BEGIN
-  function renderDevelopment() {
-    window.CardDev.render({
-      config, language, cardsReady,
-      openViewer,
-      async refresh() {
-        mediaCache.clear(); galleryRendered=false;
-        await initCover(); await preloadCards();
-      }
-    });
-  }
-  // DEV-END
   function changeMenu(on) {
     setMenu(on); syncAudio();
     if(menuOpen) clearTimer(); else schedule();
@@ -491,9 +456,6 @@
   async function init() {
     try {
       config = validate(await loadConfig());
-      // DEV-BEGIN
-      window.CardDev.restoreInterval(config);
-      // DEV-END
       renderLanguage(); bindEvents(); initSnow();
       // Enable navigation once config is ready; CTA waits for the 12 card loads.
       for(const button of document.querySelectorAll('.top-bar button,.nav-drawer button')) button.disabled=false;

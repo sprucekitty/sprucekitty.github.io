@@ -156,17 +156,3 @@ body.welcome-active .app-footer { position: absolute; inset: auto 0 0; }
   .snow-layer { display: none; }
 }
 
-/* DEV-BEGIN */
-select { font: inherit; }
-select:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
-.dev-controls { display: grid; grid-template-columns: minmax(0,1fr); min-width: 0; gap: 16px; }
-.dev-controls > * { min-width: 0; max-width: 100%; }
-.dev-controls label { display: grid; grid-template-columns: minmax(0,1fr); min-width: 0; gap: 5px; }
-.dev-controls select, .dev-controls button { width: 100%; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
-.dev-controls select, .dev-controls button { border: 1px solid var(--gold); background: var(--wine); border-radius: 4px; padding: 10px; color: var(--cream); }
-.dev-controls small { opacity: .8; }
-.dev-media-list { list-style: none; padding: 0; margin: 0; font-size: .88rem; }
-.dev-media-list li { padding: 8px 0; border-bottom: 1px solid #c9ab7545; overflow-wrap: anywhere; }
-.dev-media-list li[data-status="missing"], .dev-media-list li[data-status="ratio"] { color: #ffce9d; }
-.dev-media-list code { display: block; font-size: .78rem; }
-/* DEV-END */

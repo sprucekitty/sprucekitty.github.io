@@ -94,11 +94,14 @@
     galleryRendered=true;
   }
   function updateStartControls() {
-    for(const button of [$('startBtn'),$('navDrawer').querySelector('[data-view="card"]')]) {
-      if(!button) continue;
-      button.disabled=!cardsReady;
-      button.textContent=button.id==='startBtn'?t(cardsReady?'open':'loading'):t('card');
-    }
+    const start = $('startBtn'), loading = $('loadingStatus');
+    start.disabled = !cardsReady;
+    start.hidden = !cardsReady;
+    start.textContent = t('open');
+    loading.hidden = cardsReady;
+    loading.textContent = t('loading');
+    const card = $('navDrawer').querySelector('[data-view="card"]');
+    if (card) { card.disabled = !cardsReady; card.textContent = t('card'); }
   }
   async function preloadCards() {
     const generation=++preloadGeneration;
@@ -121,7 +124,16 @@
     document.title = localized(config,'title');
     document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
     document.querySelectorAll('[data-language]').forEach(el => el.setAttribute('aria-pressed',String(el.dataset.language === language)));
-    $('welcomeTitle').textContent = localized(config,'greeting');
+    const heading = $('welcomeTitle'), greeting = localized(config,'greeting');
+    // Keep the second half of the first English line together, without changing its text.
+    const split = language === 'en' ? greeting.indexOf(' and ') : -1;
+    const end = greeting.indexOf('\n');
+    if (split >= 0 && end > split) {
+      const phrase = document.createElement('span');
+      phrase.className = 'greeting-phrase';
+      phrase.textContent = greeting.slice(split + 1, end);
+      heading.replaceChildren(greeting.slice(0, split + 1), phrase, greeting.slice(end));
+    } else heading.textContent = greeting;
     $('homeBtn').textContent = localized(config,'title');
     $('footerProduct').textContent = localized(config,'title')+' · v'+config.version;
     if (!$('coverError').hidden) $('coverError').textContent=t('missing');

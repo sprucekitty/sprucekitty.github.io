@@ -1,6 +1,6 @@
 # sprucekitty.github.io
 
-Jouly 2026
+Joulu 2026
 - Joulukalenteri https://sprucekitty.github.io/advent-calendar-2026/
 - Joulukortti: https://sprucekitty.github.io/christmas-card-2026/
 

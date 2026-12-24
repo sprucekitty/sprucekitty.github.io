@@ -40,6 +40,15 @@ function syncWind(){const on=view==='viewer'&&windFor(engine.snapshot());if(on!=
 const label=i=>L(cards[i],'title')||t('finale');
 function snowLayer(photo){const layer=document.createElement('div');layer.className='snow';layer.setAttribute('aria-hidden','true');for(let i=0;i<42;i++){let f=document.createElement('i');f.className='flake';f.style.cssText='--left:'+Math.random()*100+'%;--sz:'+(1+Math.random()*3)+'px;--op:'+(0.35+Math.random()*.55)+';--dur:'+(5+Math.random()*8)+'s;--delay:'+(-Math.random()*13)+'s;--drift:'+(Math.random()*40-20)+'px';layer.append(f)}photo.append(layer)}
 function postal(date){const el=document.createElement('div');el.className='postal';const stamp=document.createElement('div');stamp.className='stamp';stamp.innerHTML=icon('paw');stamp.setAttribute('aria-hidden','true');const seal=document.createElementNS('http://www.w3.org/2000/svg','svg');seal.setAttribute('viewBox','0 0 120 120');seal.classList.add('postmark');seal.setAttribute('role','img');seal.setAttribute('aria-label','Turku · Åbo '+date);seal.innerHTML='<g stroke="currentColor" fill="none" stroke-width="1.5"><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="42"/><path d="M37 78q6 -5 12 0t12 0t12 0t12 0"/></g><text x="60" y="35" font-size="12" letter-spacing="2">TURKU</text><text x="60" y="62" font-size="15" class="stamp-date"></text><text x="60" y="98" font-size="11" letter-spacing="2">ÅBO</text>';seal.querySelector('.stamp-date').textContent=date;el.append(stamp,seal);return el}
+function makeBack(i){
+ const c=cards[i];
+ const back=document.createElement('div');back.className='face back';const post=postal(ensureDate());
+ if(i<C.cards.length){const num=document.createElement('span');num.className='card-number';num.textContent='no.'+(i+1);post.append(num)}
+ back.append(post);const msg=document.createElement('div');msg.className='message';
+ if(i<C.cards.length){const title=document.createElement('h2');title.className='card-title';title.textContent=label(i);msg.append(title)}
+ else msg.classList.add('greeting-message');
+ const story=document.createElement('p');story.className='card-story';story.textContent=L(c,'story');msg.append(story);back.append(msg);return back;
+}
 function makeTop(i,depth=0){
  const c=cards[i], card=document.createElement('div');card.className='card';card.dataset.depth=String(depth);card.dataset.index=i;
  const inner=document.createElement('div');inner.className='card-inner';
@@ -47,13 +56,38 @@ function makeTop(i,depth=0){
  const media=document.createElement('div');media.className='photo-media';imageInto(media,c.src,L(c,'alt'),label(i));photo.append(media);front.append(photo);inner.append(front);card.append(inner);
  if(depth!==0){card.setAttribute('aria-hidden','true');card.setAttribute('inert','');return card}
  inner.tabIndex=0;inner.setAttribute('role','button');aria(inner,t('flip')+' – '+label(i));
- const back=document.createElement('div');back.className='face back';const post=postal(ensureDate());
- if(i<C.cards.length){const num=document.createElement('span');num.className='card-number';num.textContent='no.'+(i+1);post.append(num)}
- back.append(post);const msg=document.createElement('div');msg.className='message';
- if(i<C.cards.length){const title=document.createElement('h2');title.className='card-title';title.textContent=label(i);msg.append(title)}
- else msg.classList.add('greeting-message');
- const story=document.createElement('p');story.className='card-story';story.textContent=L(c,'story');msg.append(story);back.append(msg);inner.append(back);
+ inner.append(makeBack(i));
  inner.addEventListener('click',()=>{if(!ignoreClick)engine.manualFlip()});inner.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();engine.manualFlip()}});return card
+}
+// Use the card's real layout for both body text and the five-line greeting.
+let fitKey='';
+function fitCardText(deck,index,property,baseProperty,samples){
+ const probe=makeBack(index);probe.classList.add('fit-probe');probe.setAttribute('aria-hidden','true');probe.setAttribute('inert','');
+ probe.style.setProperty(property,'var('+baseProperty+')');deck.append(probe);
+ const msg=probe.querySelector('.message'),title=probe.querySelector('.card-title'),story=probe.querySelector('.card-story');
+ const max=parseFloat(getComputedStyle(story).fontSize);
+ if(!Number.isFinite(max)||max<=0){probe.remove();return}
+ function fits(size){
+  probe.style.setProperty(property,size+'px');
+  for(const sample of samples){
+   if(title)title.textContent=sample.title;story.textContent=sample.story;
+   if(msg.scrollHeight>msg.clientHeight||msg.scrollWidth>msg.clientWidth||story.scrollWidth>story.clientWidth)return false;
+  }
+  return true;
+ }
+ let size=max;
+ while(size>6&&!fits(size))size=Math.max(6,size-.5);
+ probe.remove();deck.style.setProperty(property,size+'px');
+}
+const textSamples=list=>list.flatMap(c=>['','En'].map(suffix=>({title:c['title'+suffix],story:c['story'+suffix]})));
+function fitReadingText(force=false){
+ if(view!=='viewer')return;
+ const deck=$('deck'),width=deck.clientWidth,height=deck.clientHeight;
+ if(!width||!height)return;
+ const key=width+':'+height;if(!force&&fitKey===key)return;
+ fitCardText(deck,0,'--card-reading-size','--reading-size',textSamples(C.cards));
+ fitCardText(deck,cards.length-1,'--greeting-size','--card-title-size',textSamples([C.finale]));
+ fitKey=key;
 }
 function renderDeck(s){
  const deck=$('deck');deck.replaceChildren();
@@ -62,7 +96,7 @@ function renderDeck(s){
   if(d===1){deck.append(makeTop(s.index+1,1));continue}
   const el=document.createElement('div');el.className='card';el.dataset.depth=d;el.setAttribute('aria-hidden','true');deck.append(el)
  }
- deck.append(makeTop(s.index));if(s.phase==='turn')prepareTurn(s);renderFace(s)
+ deck.append(makeTop(s.index));if(s.phase==='turn')prepareTurn(s);fitReadingText();renderFace(s)
 }
 function renderFace(s){
  const card=$('deck').querySelector('[data-depth="0"]');if(!card)return;
@@ -188,5 +222,8 @@ $('cardStage').addEventListener('pointerup',e=>{
 $('cardStage').addEventListener('pointercancel',()=>ptr=null);
 document.addEventListener('keydown',e=>{if(view!=='viewer')return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();engine.step(e.key==='ArrowRight'?1:-1)}else if(e.key==='Escape'){goNav('album')}});
 document.addEventListener('visibilitychange',()=>{S.setHidden(document.hidden);if(document.hidden)engine.suspend();else engine.resume()});matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',()=>{if(view==='viewer')renderFace(engine.snapshot())});
+if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(()=>fitReadingText());observer.observe($('deck'))}
+else window.addEventListener('resize',()=>fitReadingText());
+document.fonts?.ready.then(()=>fitReadingText(true));
 document.documentElement.style.setProperty('--flip-ms',C.timing.flipMs+'ms');document.documentElement.style.setProperty('--turn-ms',C.timing.turnMs+'ms');applyLang();S.setEnabled(sound);showView('envelope');cards.forEach(c=>loadImage(c.src));
 })();

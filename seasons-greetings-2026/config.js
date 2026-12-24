@@ -1,6 +1,6 @@
 /* Muokkaa sisältöä ja asetuksia tässä. Paikallinen file:// ei tarvitse fetch-kutsua. */
 window.POSTCARD_CONFIG = {
-  "version": "1.0.0",
+  "version": "1.0.3",
   "title": "Jouluterveisiä 2026",
   "titleEn": "Season’s Greetings 2026",
   "timing": {
@@ -136,8 +136,8 @@ window.POSTCARD_CONFIG = {
       "storyEn": "As the bells fall silent, the city takes a deep breath, and the pair know their journey is complete."
     },
     {
-      "title": "Ruissalon huvila",
-      "titleEn": "Ruissalo villa",
+      "title": "Ruissalo",
+      "titleEn": "Ruissalo",
       "alt": "Kissat lepäämässä joulukuusen vieressä huvilassa.",
       "altEn": "Cats resting beside a Christmas tree in a villa.",
       "src": "assets/cards/card-12.jpg",

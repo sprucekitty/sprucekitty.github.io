@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#421a28">
+<title>Jouluterveisiä 2026</title>
+<meta name="description" content="Two cats and a fairytale winter in Turku. Christmas greetings from Turku, Kirsi">
+<link rel="canonical" href="https://sprucekitty.github.io/seasons-greetings-2026/">
+<link rel="icon" type="image/png" href="assets/brand/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Season’s Greetings 2026">
+<meta property="og:description" content="Two cats and a fairytale winter in Turku. Christmas greetings from Turku, Kirsi">
+<meta property="og:url" content="https://sprucekitty.github.io/seasons-greetings-2026/">
+<meta property="og:image" content="https://sprucekitty.github.io/seasons-greetings-2026/assets/cover/preview.jpg">
+<meta property="og:image:width" content="1201">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Two cats crossing the snowy Aura River on the Föri ferry">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="fi_FI">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="paw" viewBox="0 0 32 32"><ellipse cx="16" cy="23" rx="8" ry="6.3" fill="currentColor"/><ellipse cx="5.6" cy="13.8" rx="3.2" ry="4.3" transform="rotate(-25 5.6 13.8)" fill="currentColor"/><ellipse cx="12" cy="7.5" rx="3.5" ry="4.6" fill="currentColor"/><ellipse cx="20" cy="7.5" rx="3.5" ry="4.6" fill="currentColor"/><ellipse cx="26.4" cy="13.8" rx="3.2" ry="4.3" transform="rotate(25 26.4 13.8)" fill="currentColor"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M8 5L20 12 8 19Z" fill="currentColor"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="replay" viewBox="0 0 24 24"><path d="M6 8a8 8 0 1 1-1 9M6 2v6h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a5 5 0 0 1 0 8m3-11a9 9 0 0 1 0 14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13 0 6 6m0-6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<header class="topbar">
+<button class="brand" id="brand" type="button">Jouluterveisiä 2026</button>
+<nav id="nav" class="nav" aria-label="Navigointi">
+<button type="button" data-nav="card" aria-current="page">Kortti</button>
+<button type="button" data-nav="album">Kuvagalleria</button>
+<button type="button" data-nav="info">Tietoa</button>
+</nav>
+<div class="tools"><div class="langs" role="group" aria-label="Kieli"><button data-lang="fi" lang="fi" type="button">FI</button><span aria-hidden="true">/</span><button data-lang="en" lang="en" type="button">EN</button></div><button class="icon-btn" id="soundBtn" type="button" aria-label="Äänet"><svg aria-hidden="true"><use href="#sound"/></svg></button></div>
+</header>
+<main id="main">
+<section class="view envelope-view" id="envelopeView">
+<h1 id="envTitle" class="sr-only">Kortti</h1>
+<div class="envelope" id="envelope">
+<div class="env-back"></div><div class="env-letter" id="envLetter" aria-hidden="true"><div class="envelope-stack"><div class="envelope-photo" id="envelopePhoto"></div></div></div><div class="env-pocket"></div><div class="env-flap"></div>
+<button class="seal" id="openBtn" type="button" aria-label="Avaa sinetti"><svg aria-hidden="true"><use href="#paw"/></svg></button>
+</div>
+
+</section>
+<section class="view viewer" id="viewerView" hidden><h1 id="viewerTitle" class="sr-only">Kortti</h1>
+<div class="card-stage" id="cardStage"><div class="deck" id="deck"></div></div>
+<div class="paws" id="paws" role="group" aria-label="Kortit"></div>
+<div class="controls">
+<button class="icon-btn arrow" id="prevBtn" type="button" aria-label="Edellinen"><svg aria-hidden="true"><use href="#prev"/></svg></button>
+<button class="round-btn" id="playBtn" type="button" aria-label="Tauota"><svg aria-hidden="true"><use href="#pause"/></svg></button>
+<button class="icon-btn arrow" id="nextBtn" type="button" aria-label="Seuraava"><svg aria-hidden="true"><use href="#next"/></svg></button>
+</div>
+<p id="status" role="status" class="sr-only"></p>
+</section>
+<section class="view album-view" id="albumView" hidden><h1 id="albumTitle" class="sr-only">Kuvagalleria</h1><div id="albumGrid" class="album-grid"></div></section>
+<section class="view info-view" id="infoView" hidden><h1 id="aboutTitle" class="sr-only">Tietoa</h1><div class="info-text"><h2 id="infoTitle">Satukirjan talvinen Turku</h2><div id="infoText"></div><h2 id="guideTitle">Ohje</h2><div id="guideText"></div></div></section>
+<noscript>Joulukortti tarvitsee JavaScriptin. / JavaScript is required.</noscript>
+<div id="envelopeFlight" class="envelope-flight" aria-hidden="true" hidden></div>
+</main>
+<footer class="app-footer"><div id="footerProduct">Jouluterveisiä 2026 · v1.0.0</div><div>© 2026 Sprucekittys</div></footer>
+<script src="config.js"></script><script src="playback.js"></script><script src="sound.js"></script><script src="app.js"></script>
+</body></html>
